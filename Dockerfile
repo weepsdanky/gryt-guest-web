@@ -91,6 +91,26 @@ RUN printf '%s\n' \
   > /docker-entrypoint.d/99-gryt-config.sh \
   && chmod +x /docker-entrypoint.d/99-gryt-config.sh
 
+# Bundle guest configuration with the page. A missing /config.js must not trigger
+# hosted login or replace the operator's default language. Reuse a clean template
+# on each container restart.
+RUN cp /usr/share/nginx/html/index.html /etc/gryt-index.html
+RUN cat >> /docker-entrypoint.d/99-gryt-config.sh <<'SCRIPT'
+if [ "${GRYT_GUEST_WEB:-true}" = true ]; then
+  root=/usr/share/nginx/html
+  grep -Fq '<script src="/config.js"></script>' /etc/gryt-index.html
+  {
+    echo '<script>'
+    # Prevent any configured URL from closing the script element.
+    sed 's/</\\u003c/g' "$root/config.js"
+    echo '</script>'
+  } > /tmp/gryt-inline-config
+  sed -e '/<script src="\/config\.js"><\/script>/r /tmp/gryt-inline-config' \
+      -e '/<script src="\/config\.js"><\/script>/d' /etc/gryt-index.html > "$root/index.html"
+  rm /tmp/gryt-inline-config
+fi
+SCRIPT
+
 EXPOSE 80
 
 HEALTHCHECK --interval=30s --timeout=3s --start-period=5s --retries=3 \

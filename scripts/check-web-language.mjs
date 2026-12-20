@@ -8,11 +8,13 @@ const invite = new URL("/invite", origin);
 invite.searchParams.set("host", host);
 invite.searchParams.set("code", "demo");
 
+const offlineConfig = process.env.GRYT_TEST_INLINE_CONFIG === "true";
 const browser = await chromium.launch({ channel: process.env.CHROME_CHANNEL || undefined });
 try {
   for (const width of [1280, 390]) {
-    const page = await browser.newPage({ locale: "zh-CN", viewport: { width, height: 840 } });
+    const page = await browser.newPage({ locale: offlineConfig ? "en-US" : "zh-CN", viewport: { width, height: 840 } });
     page.setDefaultNavigationTimeout(75000);
+    if (offlineConfig) await page.route("**/config.js*", (route) => route.abort());
     const errors = [];
     page.on("pageerror", (err) => errors.push(err.message));
     page.on("request", (req) => {
@@ -30,7 +32,7 @@ try {
     assert.equal(await button("接受邀请").count(), 0);
     await page.reload({ waitUntil: "domcontentloaded" });
     await button("Accept Invite").waitFor();
-    await page.getByRole("combobox", { name: "Language", exact: true }).selectOption("auto");
+    await page.getByRole("combobox", { name: "Language", exact: true }).selectOption(offlineConfig ? "zh-CN" : "auto");
     await button("接受邀请").waitFor();
     assert.equal(await page.locator("html").getAttribute("lang"), "zh-CN");
     await button("取消").click();
