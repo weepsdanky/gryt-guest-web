@@ -1,10 +1,11 @@
 /* Capturing an invite the desktop was opened with. The parsing moved to
  * `@gryt/core` and is re-exported; what stayed touches `window.location`. */
 
-import { normalizeCode, normalizeHost } from "@gryt/core";
+import { inviteLink as hostedInviteLink, normalizeCode, normalizeHost } from "@gryt/core";
+
+import { guestWebEnabled } from "../../../../lib/guestWeb.ts";
 
 export {
-  inviteLink,
   normalizeCode,
   normalizeHost,
   parseServerInput,
@@ -12,6 +13,16 @@ export {
 } from "@gryt/core";
 
 import { savePreLoginUrl } from "./preLoginUrl.ts";
+
+/** Keep this server's links on this origin. Other servers retain their canonical links. */
+export function inviteLink(...args: Parameters<typeof hostedInviteLink>): string {
+  const hosted = hostedInviteLink(...args);
+  if (!guestWebEnabled()) return hosted;
+  const origin = new URL(window.location.origin);
+  const invite = new URL(hosted);
+  if (origin.protocol !== "https:" || invite.searchParams.get("host") !== origin.host) return hosted;
+  return new URL("/invite" + invite.search, origin).href;
+}
 
 export type PendingInvite = {
   host: string;

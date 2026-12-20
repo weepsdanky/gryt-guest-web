@@ -1,6 +1,7 @@
 import Keycloak from 'keycloak-js';
 
 import { getGrytConfig } from '../../../../config';
+import { guestWebEnabled } from '../../../../lib/guestWeb';
 import { isElectron } from '../../../../lib/electron';
 import { retryDelayMs, type SignInAttempt } from '../../../../lib/signInRetry';
 import { consumePreLoginUrl } from '../utils/preLoginUrl';
@@ -293,6 +294,8 @@ async function initKeycloakForBrowser(silentOnly = false): Promise<KeycloakInitR
   console.log("[Auth:KC] initKeycloakForBrowser starting…");
   const keycloak = getKeycloak();
 
+  if (guestWebEnabled()) return { keycloak, authenticated: false };
+
   const SSO_TIMEOUT_MS = 8_000;
   let unreachable = false;
 
@@ -531,6 +534,7 @@ export async function freshAccessToken(): Promise<string> {
 }
 
 export async function fetchRegistrationAllowed(): Promise<boolean> {
+  if (guestWebEnabled()) return false;
   const cfg = getGrytConfig();
   try {
     const controller = new AbortController();

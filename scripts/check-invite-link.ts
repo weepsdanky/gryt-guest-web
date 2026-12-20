@@ -264,4 +264,38 @@ assert.deepEqual(view({ alreadyMember: true }).action, { kind: "go-to-server" })
   assert.ok(/if \(host\) \{\s*mainWindow\.webContents\.send\("deep-link-invite", \{ host, code(, welcome)? \}\)/.test(body), "handleDeepLink sends invites some other way, so this check reads the wrong thing");
 }
 
+// Guest mode keeps matching HTTPS invitations local and never rewrites unrelated servers.
+{
+  const { guestWebEnabled, offerHostedAccount } = await import("../src/lib/guestWeb.ts");
+  const host = "chat.example.org:8443";
+  const local = "https://" + host + "/invite?host=chat.example.org%3A8443&code=demo";
+  fakeWindow(local);
+  const official = inviteLink(host, "demo");
+  assert.equal(guestWebEnabled(), false);
+  Object.assign(window, { __GRYT_CONFIG__: { GRYT_GUEST_WEB: true } });
+  assert.equal(guestWebEnabled(), true);
+  assert.equal(inviteLink(host, "DEMO"), local);
+  assert.equal(inviteLink(host), local.split("&code=")[0]);
+  assert.equal(inviteLink("other.example.org", "demo"), "https://gryt.chat/invite?host=other.example.org&code=demo");
+  assert.equal(inviteLink("chat.example.org", "demo"), "https://gryt.chat/invite?host=chat.example.org&code=demo");
+  const captured = capturePendingInviteFromUrl();
+  assert.equal(captured?.host, host);
+  assert.equal(captured?.code, "demo");
+
+  const opened: unknown[][] = [];
+  Object.assign(window, { confirm: () => false, open: (...args: unknown[]) => opened.push(args) });
+  offerHostedAccount();
+  assert.equal(opened.length, 0);
+  Object.assign(window, { confirm: () => true });
+  offerHostedAccount();
+  assert.deepEqual(opened, [["https://app.gryt.chat/", "_blank", "noopener,noreferrer"]]);
+
+  Object.assign(window, { electronAPI: { isElectron: true } });
+  assert.equal(guestWebEnabled(), false);
+  assert.equal(inviteLink(host, "demo"), official);
+  fakeWindow("http://" + host);
+  Object.assign(window, { __GRYT_CONFIG__: { GRYT_GUEST_WEB: true } });
+  assert.equal(inviteLink(host, "demo"), official);
+}
+
 console.log("invite links: ok");

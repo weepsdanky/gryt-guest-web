@@ -88,3 +88,14 @@ e2e/soak/test-results/
 # A soak run's logs, a JSONL file per client and probe.
 e2e/soak/runs/
 
+
+# Keep self-hosted server state and tunnel credentials outside public commits.
+.env.*
+!.env.example
+*.db
+*.db-shm
+*.db-wal
+*.sqlite*
+/tunnel.json
+/server-identity-key.json
+/Gryt-restore.json

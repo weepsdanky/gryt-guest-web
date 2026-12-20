@@ -29,7 +29,12 @@ http {
     # Out of search, like index.html's meta tag, for every file including silent-check-sso.html.
     add_header X-Robots-Tag "noindex" always;
 
+    location /assets/ { try_files $uri =404; }
     location / {
+      add_header X-Robots-Tag "noindex" always;
+      add_header Cache-Control "private, no-store" always;
+      etag off;
+      if_modified_since off;
       try_files $uri $uri/ /index.html;
     }
     location /addons/ {
@@ -68,8 +73,10 @@ RUN printf '%s\n' \
   ': "${GRYT_AUTH_API:=https://auth.gryt.chat}"' \
   ': "${GRYT_AUTH_CALLBACK_URL:=https://gryt.chat/auth/callback}"' \
   ': "${GRYT_REPORTS_URL:=https://reports.gryt.chat}"' \
+  'case "${GRYT_GUEST_WEB:-true}" in true|false) ;; *) echo "GRYT_GUEST_WEB must be true or false" >&2; exit 1 ;; esac' \
   'cat > /usr/share/nginx/html/config.js <<EOF' \
   'window.__GRYT_CONFIG__ = {' \
+  '  GRYT_GUEST_WEB: ${GRYT_GUEST_WEB:-true},' \
   '  GRYT_OIDC_ISSUER: "${GRYT_OIDC_ISSUER}",' \
   '  GRYT_OIDC_REALM: "${GRYT_OIDC_REALM}",' \
   '  GRYT_OIDC_CLIENT_ID: "${GRYT_OIDC_CLIENT_ID}",' \

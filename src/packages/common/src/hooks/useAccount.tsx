@@ -5,6 +5,7 @@ import { clearClaimDecisions, expectAccountMemberIds, signOut } from "@/common";
 import { clearUserCache } from "@/settings/src/hooks/userStorage";
 
 import { getElectronAPI, isElectron } from "../../../../lib/electron";
+import { guestWebEnabled, offerHostedAccount } from "../../../../lib/guestWeb";
 import { accountsCameBack, subscribeLaunchTrouble } from "../../../../lib/serviceStatus";
 import { startSignInRetry } from "../../../../lib/signInRetry";
 import {
@@ -115,7 +116,7 @@ function useAccountHook(): Account {
           "hasToken:", !!keycloak.token, "→ signedIn:", signedIn);
         setIsSignedIn(signedIn);
         // Back from the sign-out "Use another account" started in the browser: on to the form.
-        if (!signedIn && takeSwitchAccount()) void startLogin(window.location.href);
+        if (!signedIn && takeSwitchAccount() && !guestWebEnabled()) void startLogin(window.location.href);
       } catch (e) {
         console.error("[Auth:Hook] Keycloak init failed:", e);
         if (!settled) {
@@ -167,6 +168,7 @@ function useAccountHook(): Account {
   const login = () => signIn(false);
 
   async function signIn(anotherAccount: boolean) {
+    if (guestWebEnabled()) return offerHostedAccount();
     setLoginInProgress(true);
     // Before the redirect: as an account each server may give this device a new member id, once.
     await expectAccountMemberIds();
@@ -184,6 +186,7 @@ function useAccountHook(): Account {
   }
 
   async function register() {
+    if (guestWebEnabled()) return offerHostedAccount();
     setLoginInProgress(true);
     await expectAccountMemberIds();
     try {
@@ -219,6 +222,7 @@ function useAccountHook(): Account {
 
   /** Sign out, then the login form even though the browser is still signed in to Keycloak. */
   async function loginAnotherAccount() {
+    if (guestWebEnabled()) return offerHostedAccount();
     if (isElectron()) {
       await logout();
       await signIn(true);

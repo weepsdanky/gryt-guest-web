@@ -1,3 +1,53 @@
+# Gryt Guest Web
+
+这是 [Gryt Chat 客户端](https://github.com/Gryt-chat/client) 的社区分支，重点是让同学从邀请链接直接进入自托管语音房间，一起打游戏、看视频和分享屏幕。
+
+## 本地开发
+
+使用 Node.js 22.18+ 或 24 和 Yarn Classic 1.22。网页开发不需要下载 Electron 二进制文件。
+
+```sh
+git clone https://github.com/weepsdanky/gryt-guest-web.git
+cd gryt-guest-web
+yarn install --frozen-lockfile --ignore-scripts --ignore-engines
+yarn vite --host 127.0.0.1
+```
+
+打开 [本地网页](http://127.0.0.1:3666/)。想检查邀请弹窗，可以在地址后加 `invite?host=chat.example.org&code=demo`。这是示例地址，实际通话需要一个运行中的 [Gryt Server](https://github.com/Gryt-chat/server)、语音服务和有效邀请。
+
+## 分支改动（2026-12-20）
+
+- 浏览器默认开启 `GRYT_GUEST_WEB`。新访客打开邀请时跳过 OIDC 自动登录和账号服务探测，直接查看邀请。服务器仍会校验邀请码和成员权限。
+- 主动登录会先询问是否另开官方网页。邀请码和自托管页面地址不会随这次跳转传过去。配对设备沿用自己的令牌，Electron 继续走桌面登录流程。
+- 当服务器和网页使用同一个 HTTPS 域名与端口时，复制的邀请链接留在当前站点。其他服务器沿用官方格式。Docker 版不缓存网页入口和运行时配置，静态资源使用构建生成的文件名。
+
+入口代码见 [访客模式](src/lib/guestWeb.ts)、[账号初始化](src/packages/common/src/auth/keycloak.ts) 和 [邀请链接](src/packages/common/src/utils/invite.ts)。本仓库只包含客户端。线上站点独立部署，合并代码不会自动上线。
+
+## 测试和协作
+
+```sh
+yarn test:invite-link
+yarn test:auth-outage
+yarn test:service-status
+yarn test:identity-claim
+yarn build
+```
+
+首次参与可先 fork 本仓库，建功能分支，完成后向 **weepsdanky/gryt-guest-web 的 main** 提交 Pull Request。GitHub 可能默认选中上游，请检查目标仓库。欢迎在 [Issues](https://github.com/weepsdanky/gryt-guest-web/issues) 写下浏览器版本、复现步骤和预期结果。请把真实邀请码、登录参数、密钥和私人消息从截图或日志中去掉。
+
+## 本地 Docker 预览
+
+```sh
+docker build -t gryt-guest-web .
+docker run --rm -p 127.0.0.1:8080:80 gryt-guest-web
+```
+
+如已配置允许当前域名回调的身份服务，可在 Docker 中设置 `GRYT_GUEST_WEB=false` 恢复上游网页登录流程。开发环境的开关位于 [public/config.js](public/config.js)。
+
+---
+
+以下为上游客户端说明。上游发布的镜像和安装包不包含本分支的修改。许可证见 [LICENSE](LICENSE)。
+
 <div align="center">
   <img src="https://raw.githubusercontent.com/Gryt-chat/client/main/public/logo.svg" width="80" alt="Gryt logo" />
   <h1>Gryt Client</h1>

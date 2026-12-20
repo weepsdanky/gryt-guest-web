@@ -7,6 +7,7 @@ import { Logo } from "@/common";
 
 import { getGrytConfig } from "../config";
 import { isElectron } from "../lib/electron";
+import { guestWebEnabled } from "../lib/guestWeb";
 import { type AccountsReach, checkAccountsAtLaunch } from "../lib/serviceStatus";
 import { TITLEBAR_HEIGHT } from "./titlebar";
 
@@ -58,7 +59,7 @@ export function AuthLoadingOverlay({
   /* Asked in parallel with the sign-in check, so a dead account service is named rather than waited out. */
   const [reach, setReach] = useState<AccountsReach | null>(null);
   useEffect(() => {
-    if (!open) return;
+    if (!open || guestWebEnabled()) return;
     let live = true;
     void checkAccountsAtLaunch(getGrytConfig().GRYT_OIDC_ISSUER).then((r) => {
       if (live) setReach(r);
