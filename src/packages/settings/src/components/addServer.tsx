@@ -1,3 +1,6 @@
+import { useTranslation } from "react-i18next";
+import { translateError } from "../../../../i18n";
+import { LanguagePicker } from "../../../../i18n/LanguagePicker";
 import { Alert, Avatar, Button, Chip, Dialog, IconButton, Skeleton, Spinner, Surface, TextField } from "@gryt/ui";
 import { AnimatePresence, motion, useReducedMotion } from "motion/react";
 import { useCallback, useEffect, useMemo, useState } from "react";
@@ -115,6 +118,7 @@ function isLocalhostHost(host: string): boolean {
 
 /** Joining, shared by the dialog's join step and the empty home page. */
 function useJoinFlow({ active, onJoined }: { active: boolean; onJoined: () => void }) {
+  const { t } = useTranslation();
   const { servers } = useServerManagement();
   const { isElectron } = useLanDiscovery();
   const inputExamples = isElectron ? DESKTOP_INPUT_EXAMPLES : WEB_INPUT_EXAMPLES;
@@ -287,12 +291,12 @@ function useJoinFlow({ active, onJoined }: { active: boolean; onJoined: () => vo
 
   /** "Sign in to join" rather than a disabled button and a tooltip, which touch
       and the keyboard cannot reach. Disabled only when a press does nothing. */
-  const joinLabel = serverInfo?.joinPolicy === "request" ? "Ask to join" : "Join";
+  const joinLabel = serverInfo?.joinPolicy === "request" ? t("Ask to join") : t("Join");
   const openAction = needsAccount
-    ? { label: "Sign in to join", tone: "primary" as const, disabled: false, run: () => void login() }
+    ? { label: t("Sign in to join"), tone: "primary" as const, disabled: false, run: () => void login() }
     : { label: joinLabel, tone: "primary" as const, disabled: !canJoin, run: () => void handleJoin() };
   const joinAction = alreadyMember
-    ? { label: "Already joined", tone: "secondary" as const, disabled: true, run: () => {} }
+    ? { label: t("Already joined"), tone: "secondary" as const, disabled: true, run: () => {} }
     : openAction;
 
   return {
@@ -306,6 +310,7 @@ type JoinFlow = ReturnType<typeof useJoinFlow>;
 
 /** What appears under the address once there is one: the preview, then whatever the server asks for. */
 function JoinDetails({ flow }: { flow: JoinFlow }) {
+  const { t } = useTranslation();
   const { serverHost, serverInfo, isSearching, webAddressError, lookupError, serverPrivate, alreadyMember, inviteRequired, isJoining, inviteCode, setManualCode, awaitingApproval, joinNote, setJoinNote, joinError } = flow;
   return (
     <>
@@ -342,11 +347,11 @@ function JoinDetails({ flow }: { flow: JoinFlow }) {
                     >
                       <div className="flex flex-col gap-2">
                         <span className="text-sm font-bold">
-                          Invite code
+                          {t("Invite code")}
                         </span>
                         <TextField
                           disabled={isJoining}
-                          placeholder="Paste invite code"
+                          placeholder={t("Paste invite code")}
                           value={inviteCode}
                           onChange={(e) =>
                             setManualCode(normalizeCode(e.target.value))
@@ -370,11 +375,11 @@ function JoinDetails({ flow }: { flow: JoinFlow }) {
                           label carries what the paragraph used to. */}
                       <div className="flex flex-col gap-1">
                         <span className="text-sm font-bold">
-                          Say who you are
+                          {t("Say who you are")}
                         </span>
                         <TextField
                           disabled={isJoining}
-                          placeholder="Optional"
+                          placeholder={t("Optional")}
                           maxLength={300}
                           value={joinNote}
                           onChange={(e) => setJoinNote(e.target.value)}
@@ -393,9 +398,7 @@ function JoinDetails({ flow }: { flow: JoinFlow }) {
                       style={{ overflow: "hidden" }}
                     >
                       <Alert severity="info">
-                        Asked. Somebody who runs this server has to let you in.
-                        It is in your server list now, marked as waiting, and
-                        opens on its own once they do. You can close this.
+                        {t("Asked. Somebody who runs this server has to let you in. It is in your server list now, marked as waiting, and opens on its own once they do. You can close this.")}
                       </Alert>
                     </motion.div>
                   )}
@@ -412,7 +415,7 @@ function JoinDetails({ flow }: { flow: JoinFlow }) {
                       <Alert severity="error" role="alert">
                         <span className="inline-flex items-center gap-2">
                           <PiWarningFill size={16} />
-                          {joinError}
+                          {translateError(joinError)}
                         </span>
                       </Alert>
                     </motion.div>
@@ -431,6 +434,7 @@ export function AddNewServer({
   showAddServer,
   setShowAddServer,
 }: AddNewServerProps) {
+  const { t } = useTranslation();
   const { servers, switchToServer, addServer } = useServerManagement();
   const { isElectron } = useLanDiscovery();
 
@@ -549,7 +553,7 @@ export function AddNewServer({
                 content. */}
             {backTo !== undefined && (
               <div className="absolute top-2 left-2 z-10">
-                <IconButton aria-label="Back" disabled={isJoining} onClick={() => setMode(backTo)}>
+                <IconButton aria-label={t("Back")} disabled={isJoining} onClick={() => setMode(backTo)}>
                   <PiCaretLeftBold size={16} />
                 </IconButton>
               </div>
@@ -557,7 +561,7 @@ export function AddNewServer({
             <div className="absolute top-2 right-2 z-10">
               <Dialog.Close
                 render={
-                  <IconButton aria-label="Close" />
+                  <IconButton aria-label={t("Close")} />
                 }
               >
                 <PiX size={16} />
@@ -571,12 +575,12 @@ export function AddNewServer({
                 the gap under the title came from. */}
             <div className="flex flex-col gap-1 items-center">
               <Dialog.Title className="m-0 text-xl font-bold">
-                {cloud ? STEP_TITLE.choose : STEP_TITLE[step ?? "choose"]}
+                {t(cloud ? STEP_TITLE.choose : STEP_TITLE[step ?? "choose"])}
               </Dialog.Title>
 
               {step !== null && !cloud && (
                 <Dialog.Description className="m-0 text-center text-sm">
-                  {stepDescription(step, isElectron)}
+                  {t(stepDescription(step, isElectron))}
                 </Dialog.Description>
               )}
             </div>
@@ -594,14 +598,14 @@ export function AddNewServer({
               <div className="flex flex-col gap-4 mt-2">
                 <div className="flex flex-col items-center gap-3 py-5">
                   <Spinner size={40} />
-                  <span className="text-base font-bold">Continue in your browser</span>
+                  <span className="text-base font-bold">{t("Continue in your browser")}</span>
                 </div>
                 <div className="grid grid-cols-2 gap-2">
                   <Button size="large" tone="ghost" onClick={() => setCloud(null)}>
-                    Cancel
+                    {t("Cancel")}
                   </Button>
                   <Button size="large" tone="neutral" onClick={() => window.open(CLOUD_CONSOLE_URL, "_blank", "noopener,noreferrer")}>
-                    Open browser again
+                    {t("Open browser again")}
                   </Button>
                 </div>
               </div>
@@ -614,13 +618,13 @@ export function AddNewServer({
                     <Confetti />
                     <Avatar size="large" className="size-14 rounded-(--gryt-radius-lg)" src={serverInfo ? `${getServerHttpBase(cloud.host)}/icon` : undefined} fallback={<GeneratedServerIcon seed={serverInfo?.name ?? cloud.host} />} />
                   </span>
-                  <span className="text-xl font-bold">{serverInfo?.name ?? cloud.host} is live! 🎉</span>
+                  <span className="text-xl font-bold">{serverInfo?.name ?? cloud.host} {t("is live! 🎉")}</span>
                   <span className="inline-flex items-center gap-1.5 text-sm" style={{ color: "var(--gryt-neutral-11)" }}>
-                    Thanks for running it on Gryt Cloud <CheerOwl size={30} still />
+                    {t("Thanks for running it on Gryt Cloud")} <CheerOwl size={30} still />
                   </span>
                 </div>
                 <Button size="large" onClick={() => void handleJoin()}>
-                  Connect to {serverInfo?.name ?? cloud.host}
+                  {t("Connect to")} {serverInfo?.name ?? cloud.host}
                 </Button>
               </div>
             )}
@@ -628,8 +632,8 @@ export function AddNewServer({
             {step === null && !cloud && (
               <div className="flex flex-col gap-4 mt-2">
                 <div className="flex flex-col gap-3">
-                  <DoorRow tour="choose-join" icon={<PiSignInFill size={18} />} name="Join" hint="You have an invite" onPick={() => setMode("join")} />
-                  <DoorRow tour="choose-create" icon={<PiSparkleFill size={18} />} name="Create" hint="Start your own" onPick={() => setMode("create")} />
+                  <DoorRow tour="choose-join" icon={<PiSignInFill size={18} />} name={t("Join")} hint={t("You have an invite")} onPick={() => setMode("join")} />
+                  <DoorRow tour="choose-create" icon={<PiSparkleFill size={18} />} name={t("Create")} hint={t("Start your own")} onPick={() => setMode("create")} />
                 </div>
 
                 {showOfficial && officialServer && (
@@ -647,7 +651,7 @@ export function AddNewServer({
                     looking for the other should not have to guess. */}
                 {hasOwnServer && (
                   <span className="text-xs text-center">
-                    Already running{" "}
+                    {t("Already running")}{" "}
                     {hostedServers.length === 1
                       ? "one"
                       : `${hostedServers.length}`}
@@ -657,7 +661,7 @@ export function AddNewServer({
                       onClick={openMyServers}
                       className="cursor-pointer appearance-none border-0 bg-transparent p-0 text-inherit underline"
                     >
-                      Manage in settings
+                      {t("Manage in settings")}
                     </button>
                   </span>
                 )}
@@ -669,14 +673,14 @@ export function AddNewServer({
                 <EntryCard
                   tour="choose-host"
                   icon={<PiMonitorFill size={17} />}
-                  name="On this computer"
-                  hint="Free. Online while this computer is on."
+                  name={t("On this computer")}
+                  hint={t("Free. Online while this computer is on.")}
                   onPick={() => setMode("host")}
                 />
                 {cloudEnabled ? (
-                  <EntryCard tour="choose-cloud" icon={<PiCloudFill size={17} />} name="Gryt Cloud" hint="From €4 a month. Always online." external accent onPick={startCloud} />
+                  <EntryCard tour="choose-cloud" icon={<PiCloudFill size={17} />} name="Gryt Cloud" hint={t("From €4 a month. Always online.")} external accent onPick={startCloud} />
                 ) : (
-                  <EntryCard tour="choose-cloud" icon={<PiCloudFill size={17} />} name="Gryt Cloud" hint="Coming soon. Always online." external onPick={() => window.open(CLOUD_URL, "_blank", "noopener,noreferrer")} />
+                  <EntryCard tour="choose-cloud" icon={<PiCloudFill size={17} />} name="Gryt Cloud" hint={t("Coming soon. Always online.")} external onPick={() => window.open(CLOUD_URL, "_blank", "noopener,noreferrer")} />
                 )}
               </div>
             )}
@@ -708,7 +712,7 @@ export function AddNewServer({
                   <TextField
                     autoFocus
                     disabled={isJoining}
-                    aria-label="Invite or server address"
+                    aria-label={t("Invite or server address")}
                     placeholder={flow.placeholder}
                     value={inviteInput}
                     onChange={(e) => setInviteInput(e.target.value)}
@@ -736,14 +740,13 @@ export function AddNewServer({
                 {/* A browser can't host, so this is its only way to start a server. */}
                 {!embeddedServerAvailable && serverHost.length === 0 && (
                   <>
-                    <OrRule label="or start your own" />
-                    <CloudCard hint="Your own server, always online. We run it for you." />
+                    <OrRule label={t("or start your own")} />
+                    <CloudCard hint={t("Your own server, always online. We run it for you.")} />
                     <span className="text-xs" style={{ color: "var(--gryt-neutral-11)" }}>
-                      Or run one on your own computer with the{" "}
+                      {t("Or run one on your own computer with the")}{" "}
                       <a className="gryt-link" href="https://gryt.chat/download" target="_blank" rel="noopener noreferrer">
-                        desktop app
-                      </a>
-                      .
+                        {t("desktop app")}
+                      </a>{t(".")}
                     </span>
                   </>
                 )}
@@ -763,7 +766,7 @@ export function AddNewServer({
                           width="16px"
                           height="16px"
                         />{" "}
-                        Joining…
+                        {t("Joining…")}
                       </>
                     ) : (
                       joinAction.label
@@ -808,6 +811,7 @@ function EntryCard({
   external?: boolean;
   accent?: boolean;
 }) {
+  const { t } = useTranslation();
   return (
     <button
       type="button"
@@ -830,7 +834,7 @@ function EntryCard({
       >
         {icon}
       </span>
-      {external && <PiArrowSquareOutBold size={14} style={{ color: "var(--gryt-neutral-11)" }} aria-label="Opens in your browser" />}
+      {external && <PiArrowSquareOutBold size={14} style={{ color: "var(--gryt-neutral-11)" }} aria-label={t("Opens in your browser")} />}
       </span>
       <span className="text-sm font-bold">{name}</span>
       <span className="text-xs" style={{ color: "var(--gryt-neutral-11)" }}>
@@ -842,6 +846,7 @@ function EntryCard({
 
 /** What an empty Gryt shows: the dialog's join and create on the page itself. */
 export function Welcome() {
+  const { t } = useTranslation();
   const { servers, setShowAddServer } = useServerManagement();
   const { isAvailable: canHost } = useEmbeddedServer();
   const { officialServerHidden } = useSettings();
@@ -865,10 +870,11 @@ export function Welcome() {
       <div className="relative flex w-full flex-col gap-7" style={{ maxWidth: "40rem" }}>
         {/* Re-measured only when typing flips; per keystroke it restarted the glide. */}
         <motion.div layout="position" layoutDependency={typing} transition={glide} className="flex flex-col items-center gap-3 pb-2 text-center">
+          <LanguagePicker />
           <LogoIcon size={72} />
-          <h1 className="m-0 text-3xl font-bold">Welcome to Gryt</h1>
+          <h1 className="m-0 text-3xl font-bold">{t("Welcome to Gryt")}</h1>
           <p className="m-0 text-base" style={{ color: "var(--gryt-neutral-11)", maxWidth: "28rem" }}>
-            Glad you&rsquo;re here. Got an invite from a friend? Paste it below. Or start a server of your own.
+            {t("Glad you’re here. Got an invite from a friend? Paste it below. Or start a server of your own.")}
           </p>
         </motion.div>
 
@@ -885,7 +891,7 @@ export function Welcome() {
           }}
         >
           <label htmlFor="welcome-invite" className="text-sm font-bold">
-            Join with an invite
+            {t("Join with an invite")}
           </label>
           <div className="flex gap-2.5">
             <div data-tour="join-address" className="min-w-0 flex-1">
@@ -898,7 +904,7 @@ export function Welcome() {
               />
             </div>
             <Button type="submit" tone={joinAction.tone} disabled={joinAction.disabled}>
-              {isJoining ? "Joining…" : joinAction.label}
+              {isJoining ? t("Joining…") : joinAction.label}
             </Button>
           </div>
           <JoinDetails flow={flow} />
@@ -914,17 +920,17 @@ export function Welcome() {
               exit={{ opacity: 0, y: 12 }}
               transition={{ ...glide, duration: still ? 0 : 0.6 }}
             >
-              <OrRule label="or start your own" />
+              <OrRule label={t("or start your own")} />
 
               <div className="grid gap-3.5" style={{ gridTemplateColumns: "repeat(auto-fit, minmax(min(15rem, 100%), 1fr))" }}>
                 {canHost && (
-                  <EntryCard icon={<PiMonitorFill size={17} />} name="On this computer" hint="Free. Online while this computer is on." onPick={() => open({ mode: "host" })} />
+                  <EntryCard icon={<PiMonitorFill size={17} />} name={t("On this computer")} hint={t("Free. Online while this computer is on.")} onPick={() => open({ mode: "host" })} />
                 )}
                 {cloudEnabled ? (
                   <EntryCard
                     icon={<PiCloudFill size={17} />}
                     name="Gryt Cloud"
-                    hint="From €4 a month. Always online."
+                    hint={t("From €4 a month. Always online.")}
                     external
                     accent
                     onPick={() => {
@@ -933,16 +939,15 @@ export function Welcome() {
                     }}
                   />
                 ) : (
-                  <EntryCard icon={<PiCloudFill size={17} />} name="Gryt Cloud" hint="Coming soon. Always online." external onPick={() => window.open(CLOUD_URL, "_blank", "noopener,noreferrer")} />
+                  <EntryCard icon={<PiCloudFill size={17} />} name="Gryt Cloud" hint={t("Coming soon. Always online.")} external onPick={() => window.open(CLOUD_URL, "_blank", "noopener,noreferrer")} />
                 )}
               </div>
               {!canHost && (
                 <span className="text-xs text-center" style={{ color: "var(--gryt-neutral-11)" }}>
-                  Or run one on your own computer with the{" "}
+                  {t("Or run one on your own computer with the")}{" "}
                   <a className="gryt-link" href="https://gryt.chat/download" target="_blank" rel="noopener noreferrer">
-                    desktop app
-                  </a>
-                  .
+                    {t("desktop app")}
+                  </a>{t(".")}
                 </span>
               )}
 
@@ -962,6 +967,7 @@ export function Welcome() {
 /** The "or" between the two doors and the server we run. */
 /** Hosting isn't sold yet; the card leads to the page about it, and payment never happens in the app. */
 function CloudCard({ hint }: { hint: string }) {
+  const { t } = useTranslation();
   return (
     <a
       href={CLOUD_URL}
@@ -986,13 +992,13 @@ function CloudCard({ hint }: { hint: string }) {
       <span className="flex min-w-0 flex-1 flex-col gap-1">
         <span className="flex items-center gap-2 text-sm font-bold">
           Gryt Cloud
-          <Chip>Soon</Chip>
+          <Chip>{t("Soon")}</Chip>
         </span>
         <span className="text-xs" style={{ color: "var(--gryt-neutral-11)" }}>
           {hint}
         </span>
       </span>
-      <PiArrowSquareOutBold size={14} style={{ color: "var(--gryt-neutral-11)", flexShrink: 0 }} aria-label="Opens in your browser" />
+      <PiArrowSquareOutBold size={14} style={{ color: "var(--gryt-neutral-11)", flexShrink: 0 }} aria-label={t("Opens in your browser")} />
     </a>
   );
 }
@@ -1023,6 +1029,7 @@ function DoorRow({ icon, name, hint, onPick, tour }: { icon: React.ReactNode; na
 
 /** The server we run, as one small line rather than a card competing with Join and Create. */
 function CommunityChip({ onPick }: { onPick: () => void }) {
+  const { t } = useTranslation();
   return (
     <button
       type="button"
@@ -1033,19 +1040,20 @@ function CommunityChip({ onPick }: { onPick: () => void }) {
       <span className="flex items-center justify-center rounded-full" style={{ width: 26, height: 26, background: "var(--gryt-accent-a3)", color: "var(--gryt-accent-11)" }}>
         <PiHandWavingFill size={14} />
       </span>
-      Come say hi in our community server 👋
+      {t("Come say hi in our community server 👋")}
     </button>
   );
 }
 
 function OrRule({ label = "or" }: { label?: string }) {
+  const { t } = useTranslation();
   return (
     <div
       className="flex items-center gap-3 text-xs uppercase"
       style={{ color: "var(--gryt-neutral-11)", letterSpacing: "0.08em" }}
     >
       <span className="h-px flex-1" style={{ background: "var(--gryt-border)" }} />
-      {label}
+      {t(label)}
       <span className="h-px flex-1" style={{ background: "var(--gryt-border)" }} />
     </div>
   );
@@ -1058,6 +1066,7 @@ function OfficialServerCard({
   server: OfficialServer;
   onPick: () => void;
 }) {
+  const { t } = useTranslation();
   const { host, info } = server;
 
   return (
@@ -1086,14 +1095,14 @@ function OfficialServerCard({
       </span>
 
       <span className="flex flex-col" style={{ minWidth: 0 }}>
-        <span className="text-base font-bold">{info?.name || "The Gryt server"}</span>
+        <span className="text-base font-bold">{info?.name || t("The Gryt server")}</span>
         {/* The member count when the server gave one, and the address when it
             did not. Both say the same thing — this is a real place — and one
             of them is a number we did not make up. */}
         <span className="text-sm truncate">
           {info
-            ? `Run by us. ${info.members} ${info.members === "1" ? "member" : "members"}.`
-            : `Run by us. ${host}`}
+            ? `${t("Run by us.")} ${info.members} ${t(info.members === "1" ? "member" : "members")}`
+            : `${t("Run by us.")} ${host}`}
         </span>
       </span>
 
@@ -1115,6 +1124,7 @@ function OfficialServerOffer({
   onPick: () => void;
   onHide: () => void;
 }) {
+  const { t } = useTranslation();
   return (
     <div className="flex flex-col gap-1">
       <div className="flex justify-end">
@@ -1124,7 +1134,7 @@ function OfficialServerOffer({
           className="cursor-pointer appearance-none border-0 bg-transparent p-0 text-xs underline"
           style={{ color: "var(--gryt-neutral-11)" }}
         >
-          Hide forever
+          {t("Hide forever")}
         </button>
       </div>
       <OfficialServerCard server={server} onPick={onPick} />
@@ -1138,9 +1148,10 @@ function PreviewLine({ loading, error, privateInfo, text }: {
   privateInfo: boolean;
   text: string;
 }) {
+  const { t } = useTranslation();
   if (loading) return <Skeleton width="5rem" height="0.75rem" />;
-  if (error) return <span className="text-xs">{error}</span>;
-  if (privateInfo) return <span className="text-xs">Public info is off. An invite code can still get you in.</span>;
+  if (error) return <span className="text-xs">{translateError(error)}</span>;
+  if (privateInfo) return <span className="text-xs">{t("Public info is off. An invite code can still get you in.")}</span>;
   return <span className="text-xs line-clamp-2">{text}</span>;
 }
 
@@ -1152,6 +1163,7 @@ function ServerPreview({
   privateInfo,
   alreadyMember,
 }: ServerPreviewProps) {
+  const { t } = useTranslation();
   return (
     <Surface className="p-3">
       {/* Top-aligned, because the description below the name can run to two
@@ -1191,7 +1203,7 @@ function ServerPreview({
           {alreadyMember && (
             <Chip>
               <PiInfoFill size={12} />
-              Joined
+              {t("Joined")}
             </Chip>
           )}
           {/*
@@ -1205,8 +1217,8 @@ function ServerPreview({
               color={info.identityTiers.includes("local") ? "green" : "gray"}
             >
               {info.identityTiers.includes("local")
-                ? "No account needed"
-                : "Account required"}
+                ? t("No account needed")
+                : t("Account required")}
             </Chip>
           )}
           {info && !loading && (
@@ -1214,7 +1226,7 @@ function ServerPreview({
               className="text-xs tabular-nums"
               style={{ color: "var(--gryt-neutral-11)" }}
             >
-              {info.members} {info.members === "1" ? "member" : "members"}
+              {info.members} {t(info.members === "1" ? "member" : "members")}
             </span>
           )}
         </div>

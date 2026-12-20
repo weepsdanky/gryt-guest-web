@@ -1,3 +1,4 @@
+import { useTranslation } from "react-i18next";
 import { $isLinkNode, TOGGLE_LINK_COMMAND } from "@lexical/link";
 import { $isListNode, INSERT_ORDERED_LIST_COMMAND, INSERT_UNORDERED_LIST_COMMAND, REMOVE_LIST_COMMAND } from "@lexical/list";
 import { useLexicalComposerContext } from "@lexical/react/LexicalComposerContext";
@@ -26,6 +27,7 @@ type Bar = { active: Set<ComposerFormat>; link: { key: string; url: string } | n
 /** Shows while text is selected, always at the box's top left so it never jumps around. Every button
     toggles, and the selection stays so styles stack. */
 export function ComposerFormatBar({ disabled }: { disabled?: boolean }) {
+  const { t } = useTranslation();
   const [editor] = useLexicalComposerContext();
   const [bar, setBar] = useState<Bar | null>(null);
   // Set on mousedown, before the box loses focus and the selection with it.
@@ -119,7 +121,7 @@ export function ComposerFormatBar({ disabled }: { disabled?: boolean }) {
             key="bar"
             className="chat-editor-format-bar"
             role="toolbar"
-            aria-label="Format the selection"
+            aria-label={t("Format the selection")}
             initial={{ opacity: 0, y: 6, scale: 0.94 }}
             animate={{ opacity: 1, y: 0, scale: 1 }}
             exit={{ opacity: 0, y: 6, scale: 0.94 }}
@@ -138,8 +140,8 @@ export function ComposerFormatBar({ disabled }: { disabled?: boolean }) {
                   <input
                     className="chat-editor-link-input"
                     type="url"
-                    aria-label="Link address"
-                    placeholder="Paste or type a link"
+                    aria-label={t("Link address")}
+                    placeholder={t("Paste or type a link")}
                     value={bar.link.url}
                     onMouseDown={() => { editingLink.current = true; }}
                     onBlur={(e) => {

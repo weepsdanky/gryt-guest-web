@@ -1,3 +1,4 @@
+import { useTranslation } from "react-i18next";
 import { Checkbox, Select, TextField } from "@gryt/ui";
 import { useEffect, useState } from "react";
 
@@ -40,6 +41,7 @@ export const ServerConfirmDialogs = ({
   pendingBanUser, setPendingBanUser, onBanUser, fetchMemberInvite,
   pendingFolderMove, answerFolderMove,
 }: ServerConfirmDialogsProps) => {
+  const { t } = useTranslation();
   // Optional on both: a moderator acting quickly should not have to justify
   // themselves first. Given, the target sees it verbatim; it is logged either way.
   const [kickReason, setKickReason] = useState("");
@@ -81,16 +83,16 @@ export const ServerConfirmDialogs = ({
 
   const deletedChannelName =
     pendingDeleteItem?.kind === "channel"
-      ? channelById.get(pendingDeleteItem.channelId ?? pendingDeleteItem.id)?.name || "this channel"
+      ? channelById.get(pendingDeleteItem.channelId ?? pendingDeleteItem.id)?.name || t("this channel")
       : null;
 
   return (
   <>
     <ConfirmDialog
       open={!!pendingFolderMove}
-      title="Follow the folder's permissions?"
+      title={t("Follow the folder's permissions?")}
       description={`#${pendingFolderMove?.channelName} has its own permissions. Replace them with ${pendingFolderMove?.folderName ? `the ${pendingFolderMove.folderName} folder's` : "the folder's"}?`}
-      confirmLabel="Follow folder"
+      confirmLabel={t("Follow folder")}
       confirmTone="primary"
       secondaryLabel="Keep its own"
       onSecondary={() => answerFolderMove?.("keep")}
@@ -105,9 +107,9 @@ export const ServerConfirmDialogs = ({
       description={
         deletedChannelName
           ? `This will permanently delete the channel "${deletedChannelName}" and all associated data. This action cannot be undone.`
-          : "This will remove this item from the sidebar. This action cannot be undone."
+          : t("This will remove this item from the sidebar. This action cannot be undone.")
       }
-      confirmLabel="Delete"
+      confirmLabel={t("Delete")}
       onConfirm={confirmDelete}
     />
 
@@ -116,7 +118,7 @@ export const ServerConfirmDialogs = ({
       onOpenChange={(open) => { if (!open) setPendingDisconnectUser(null); }}
       title={`Disconnect ${pendingDisconnectUser?.nickname}?`}
       description={`This will disconnect ${pendingDisconnectUser?.nickname} from the voice channel.`}
-      confirmLabel="Disconnect"
+      confirmLabel={t("Disconnect")}
       onConfirm={() => {
         if (pendingDisconnectUser) onDisconnectUser(pendingDisconnectUser.id);
         setPendingDisconnectUser(null);
@@ -127,19 +129,19 @@ export const ServerConfirmDialogs = ({
       open={!!pendingKickUser}
       onOpenChange={(open) => { if (!open) setPendingKickUser(null); }}
       title={`Kick ${pendingKickUser?.nickname}?`}
-      description="They will be removed from the server and can rejoin later."
-      confirmLabel="Kick"
+      description={t("They will be removed from the server and can rejoin later.")}
+      confirmLabel={t("Kick")}
       onConfirm={() => {
         if (pendingKickUser) onKickUser(pendingKickUser.id, kickReason);
         setPendingKickUser(null);
       }}
     >
       <div className="flex flex-col gap-1">
-        <span className="text-xs">Reason (optional — shown to them)</span>
+        <span className="text-xs">{t("Reason (optional — shown to them)")}</span>
         <TextField
           value={kickReason}
           onChange={(e) => setKickReason(e.target.value)}
-          placeholder="Spamming the general channel"
+          placeholder={t("Spamming the general channel")}
           maxLength={200}
         />
       </div>
@@ -149,10 +151,10 @@ export const ServerConfirmDialogs = ({
       open={!!pendingBanUser}
       onOpenChange={(open) => { if (!open) setPendingBanUser(null); }}
       title={`Ban ${pendingBanUser?.nickname}?`}
-      description="They will be removed and cannot rejoin until the ban lifts."
-      confirmLabel="Ban"
+      description={t("They will be removed and cannot rejoin until the ban lifts.")}
+      confirmLabel={t("Ban")}
       confirmPhrase={pendingBanUser?.nickname}
-      confirmPhraseLabel={<>Type <strong>{pendingBanUser?.nickname}</strong> to confirm</>}
+      confirmPhraseLabel={<>{t("Type")} <strong>{pendingBanUser?.nickname}</strong> {t("to confirm")}</>}
       onConfirm={() => {
         if (!pendingBanUser) return;
         const minutes = BAN_DURATIONS.find((d) => d.value === banDuration)?.minutes ?? null;
@@ -161,16 +163,16 @@ export const ServerConfirmDialogs = ({
       }}
     >
       <div className="flex flex-col gap-1">
-        <span className="text-xs">Reason (optional — shown to them)</span>
+        <span className="text-xs">{t("Reason (optional — shown to them)")}</span>
         <TextField
           value={banReason}
           onChange={(e) => setBanReason(e.target.value)}
-          placeholder="Repeated harassment after a warning"
+          placeholder={t("Repeated harassment after a warning")}
           maxLength={200}
         />
       </div>
       <div className="flex flex-col gap-1">
-        <span className="text-xs">Duration</span>
+        <span className="text-xs">{t("Duration")}</span>
         <Select
           value={banDuration}
           onValueChange={(v) => setBanDuration(String(v))}
@@ -182,7 +184,7 @@ export const ServerConfirmDialogs = ({
           checked={banDeleteContent}
           onCheckedChange={(v) => setBanDeleteContent(v === true)}
         />
-        Delete their messages and reactions
+        {t("Delete their messages and reactions")}
       </label>
 
       {/*
@@ -199,7 +201,7 @@ export const ServerConfirmDialogs = ({
               checked={banRevokeInvite}
               onCheckedChange={(v) => setBanRevokeInvite(v === true)}
             />
-            Revoke the invite they joined with
+            {t("Revoke the invite they joined with")}
           </label>
           <span className="text-xs text-gryt-muted">
             They joined with <code className="font-mono text-xs text-gryt-text">{banInvite.code}</code>, still

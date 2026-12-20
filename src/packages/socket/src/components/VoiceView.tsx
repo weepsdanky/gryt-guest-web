@@ -1,3 +1,4 @@
+import { useTranslation } from "react-i18next";
 import {
   closestCenter,
   DndContext,
@@ -325,6 +326,7 @@ export const VoiceView = ({
   /** A bubble's Reply or Open in chat: the call's chat, at that message. */
   onOpenMessage?: (messageId: string, reply: boolean) => void;
 }) => {
+  const { t: translate } = useTranslation();
   const {
     showPeerLatency,
     cameraMirrored,
@@ -387,8 +389,7 @@ export const VoiceView = ({
       (t) => (
         <div className="flex items-center gap-3">
           <span className="text-sm">
-            {reasons[micUnavailable]} — you can hear others, but they cannot
-            hear you.
+            {reasons[micUnavailable]} {translate("— you can hear others, but they cannot hear you.")}
           </span>
           <Button tone="neutral" size="xsmall"
             onClick={() => {
@@ -397,7 +398,7 @@ export const VoiceView = ({
               setShowSettings(true);
             }}
           >
-            Open settings
+            {translate("Open settings")}
           </Button>
         </div>
       ),
@@ -440,8 +441,7 @@ export const VoiceView = ({
       (t) => (
         <div className="flex flex-col gap-2">
           <span className="text-sm">
-            Your microphone is not picking up any sound — others cannot hear
-            you. Check the selected device, and that it is not muted.
+            {translate("Your microphone is not picking up any sound — others cannot hear you. Check the selected device, and that it is not muted.")}
           </span>
           <div className="flex flex-wrap gap-2">
             <Button tone="neutral" size="xsmall"
@@ -451,7 +451,7 @@ export const VoiceView = ({
                 setShowSettings(true);
               }}
             >
-              Open settings
+              {translate("Open settings")}
             </Button>
             {/* Turns it off everywhere, not just this once. Sound & video has a
                 switch to put it back, because a warning you cannot get back is
@@ -462,7 +462,7 @@ export const VoiceView = ({
                 setMicSilentWarningDismissed(true);
               }}
             >
-              Don&apos;t show again
+              {translate("Don't show again")}
             </Button>
           </div>
         </div>
@@ -501,7 +501,7 @@ export const VoiceView = ({
               retryCamera();
             }}
           >
-            Try again
+            {translate("Try again")}
           </Button>
           <Button tone="neutral" size="xsmall"
             onClick={() => {
@@ -510,7 +510,7 @@ export const VoiceView = ({
               setShowSettings(true);
             }}
           >
-            Open settings
+            {translate("Open settings")}
           </Button>
         </div>
       ),
@@ -865,7 +865,7 @@ export const VoiceView = ({
   // The pop-out has no bar under the tiles and sits 8px from its window's edge; its toggles float on hover.
   const gridPadding = inPopout ? 8 : GRID_PADDING;
   const controlsHeight = inPopout ? gridPadding : CONTROLS_HEIGHT;
-  const channelName = serverDetailsList[serverHost]?.channels?.find((c) => c.id === currentChannelId)?.name ?? "Voice";
+  const channelName = serverDetailsList[serverHost]?.channels?.find((c) => c.id === currentChannelId)?.name ?? translate("Voice");
   const availableHeight = Math.max(
     0,
     gridHeight - controlsHeight - gridPadding,
@@ -1366,7 +1366,7 @@ export const VoiceView = ({
           <div className="flex h-10 shrink-0 items-baseline gap-2.5 overflow-hidden whitespace-nowrap px-2 pt-2">
             <span className="truncate text-[17px] font-extrabold">{channelName}</span>
             <span className="flex-1 text-[13px] text-gryt-muted">
-              {visibleClients.length} {visibleClients.length === 1 ? "person" : "people"}
+              {visibleClients.length} {translate(visibleClients.length === 1 ? "person" : "people")}
             </span>
             {onShowChat && (
               <Tooltip title={`${channelName}'s text chat`}>
@@ -1387,10 +1387,10 @@ export const VoiceView = ({
             }}
           >
             <span>
-              You&rsquo;re the only one here. Ending the call in {secondsLeft}s.
+              {translate("You’re the only one here. Ending the call in")} {secondsLeft}{translate("s.")}
             </span>
             <Button tone="neutral" size="xsmall" onClick={stayInCall}>
-              Stay in the call
+              {translate("Stay in the call")}
             </Button>
           </div>
         )}
@@ -1732,10 +1732,10 @@ export const VoiceView = ({
                   <div className="flex items-center gap-3" style={{ pointerEvents: idle ? "none" : "auto", flex: "0 1 auto", minWidth: 0 }}>
                     <Controls onDisconnect={onDisconnect} />
                     {isFullscreen && (
-                      <Tooltip title="Leave fullscreen">
+                      <Tooltip title={translate("Leave fullscreen")}>
                         <button
                           type="button"
-                          aria-label="Leave fullscreen"
+                          aria-label={translate("Leave fullscreen")}
                           onClick={toggleFullscreen}
                           className="flex h-11 w-11 cursor-pointer items-center justify-center rounded-full border-0 bg-gryt-neutral-5 text-gryt-neutral-12 hover:bg-gryt-neutral-6"
                         >
@@ -1748,15 +1748,15 @@ export const VoiceView = ({
                     <div className="flex justify-end" style={{ flex: 1, pointerEvents: "none", paddingRight: 12 }}>
                       <div className="flex gap-2" style={{ pointerEvents: "auto", paddingBottom: 8 }}>
                         {onPopOut && (
-                          <Tooltip title="Pop out">
-                            <IconButton tone="neutral" size="xsmall" aria-label="Pop the call out into its own window" onClick={onPopOut}>
+                          <Tooltip title={translate("Pop out")}>
+                            <IconButton tone="neutral" size="xsmall" aria-label={translate("Pop the call out into its own window")} onClick={onPopOut}>
                               <PiArrowSquareOutFill size={18} />
                             </IconButton>
                           </Tooltip>
                         )}
-                        <Tooltip title="Fullscreen">
+                        <Tooltip title={translate("Fullscreen")}>
                           <IconButton tone="neutral" size="xsmall"
-                            aria-label="Fullscreen voice view"
+                            aria-label={translate("Fullscreen voice view")}
                             onClick={toggleFullscreen}
                           >
                             <PiCornersOutFill size={18} />
@@ -1778,7 +1778,7 @@ export const VoiceView = ({
             {onToggleChat && (
               <div className="flex" style={{ position: "absolute", right: 0 }}>
                 <Tooltip
-                  title={chatHidden ? "Show chat" : "Hide chat"}
+                  title={chatHidden ? translate("Show chat") : translate("Hide chat")}
                 >
                   <IconButton tone="neutral" size="xsmall"
                     onClick={onToggleChat}

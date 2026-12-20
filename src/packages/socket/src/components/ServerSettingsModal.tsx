@@ -1,3 +1,4 @@
+import { useTranslation } from "react-i18next";
 import { Chip, Dialog, IconButton, Spinner, Tabs } from "@gryt/ui";
 import { Fragment, type ReactNode, useEffect, useMemo, useState } from "react";
 
@@ -59,6 +60,7 @@ type Group = (typeof GROUPS)[number];
 const MOVED_TABS: Record<string, [string, string]> = { requests: ["members", "waiting"], "replace-user": ["members", "everyone"], "role-editor": ["roles", "roles"], "permission-templates": ["roles", "channels"], emojis: ["emoji", ""], reports: ["moderation", "reports"], bans: ["moderation", "bans"], audit: ["moderation", "audit"], bots: ["integrations", "bots"], webhooks: ["integrations", "webhooks"], discord: ["integrations", "discord"], storage: ["hosting", ""], cloud: ["hosting", ""] };
 
 export function ServerSettingsModal() {
+  const { t } = useTranslation();
   const { sockets, serverDetailsList, tokenRevision, memberLists } = useSockets();
   const { servers: hostedServers } = useEmbeddedServer();
 
@@ -195,7 +197,7 @@ export function ServerSettingsModal() {
     {
       value: "overview",
       group: "",
-      label: "Overview",
+      label: t("Overview"),
       icon: PiHouseFill,
       content: (
         <ServerHomeTab
@@ -213,31 +215,31 @@ export function ServerSettingsModal() {
     {
       value: "settings",
       group: "",
-      label: "Settings",
+      label: t("Settings"),
       icon: PiGearFill,
       pages: [
-        { value: "profile", label: "Profile", content: <ServerOverviewTab section="profile"
+        { value: "profile", label: t("Profile"), content: <ServerOverviewTab section="profile"
           host={host}
           socket={socket}
           accessToken={accessToken}
           initialSettings={initialOverviewSettings}
           channels={host ? serverDetailsList[host]?.channels ?? [] : []}
         /> },
-        { value: "uploads", label: "Uploads", content: <ServerOverviewTab section="uploads"
+        { value: "uploads", label: t("Uploads"), content: <ServerOverviewTab section="uploads"
           host={host}
           socket={socket}
           accessToken={accessToken}
           initialSettings={initialOverviewSettings}
           channels={host ? serverDetailsList[host]?.channels ?? [] : []}
         /> },
-        { value: "chat", label: "Chat", content: <ServerOverviewTab section="chat"
+        { value: "chat", label: t("Chat"), content: <ServerOverviewTab section="chat"
           host={host}
           socket={socket}
           accessToken={accessToken}
           initialSettings={initialOverviewSettings}
           channels={host ? serverDetailsList[host]?.channels ?? [] : []}
         /> },
-        { value: "joining", label: "Joining", content: <ServerOverviewTab section="joining"
+        { value: "joining", label: t("Joining"), content: <ServerOverviewTab section="joining"
           host={host}
           socket={socket}
           accessToken={accessToken}
@@ -249,18 +251,18 @@ export function ServerSettingsModal() {
     {
       value: "members",
       group: "",
-      label: "Members",
+      label: t("Members"),
       icon: PiUsersThreeFill,
       needs: ["manage_roles", "manage_join_requests"],
       pages: only([
-            { value: "everyone", label: "Everyone", needs: ["manage_roles"], content: <ServerRolesTab host={host} socket={socket} accessToken={accessToken} /> },
-            { value: "waiting", label: "Waiting", needs: ["manage_join_requests"], content: <ServerJoinRequestsTab host={host} socket={socket} accessToken={accessToken} /> },
+            { value: "everyone", label: t("Everyone"), needs: ["manage_roles"], content: <ServerRolesTab host={host} socket={socket} accessToken={accessToken} /> },
+            { value: "waiting", label: t("Waiting"), needs: ["manage_join_requests"], content: <ServerJoinRequestsTab host={host} socket={socket} accessToken={accessToken} /> },
           ]),
     },
     {
       value: "invites",
       group: "",
-      label: "Invites",
+      label: t("Invites"),
       icon: PiLinkFill,
       needs: ["create_invite", "manage_invites"],
       content: <ServerInvitesTab host={host} socket={socket} accessToken={accessToken} />,
@@ -268,18 +270,18 @@ export function ServerSettingsModal() {
     {
       value: "roles",
       group: "",
-      label: "Roles",
+      label: t("Roles"),
       icon: PiShieldCheckFill,
       needs: ["manage_roles"],
       pages: [
-            { value: "roles", label: "Roles", content: <ServerRoleEditorTab host={host} socket={socket} accessToken={accessToken} /> },
-            { value: "channels", label: "Channel permissions", content: <ServerPermissionTemplatesTab host={host} socket={socket} accessToken={accessToken} /> },
+            { value: "roles", label: t("Roles"), content: <ServerRoleEditorTab host={host} socket={socket} accessToken={accessToken} /> },
+            { value: "channels", label: t("Channel permissions"), content: <ServerPermissionTemplatesTab host={host} socket={socket} accessToken={accessToken} /> },
           ],
     },
     {
       value: "emoji",
       group: "",
-      label: "Emoji",
+      label: t("Emoji"),
       icon: PiSmileyWinkFill,
       needs: ["manage_emojis"],
       content: <ServerEmojisTab host={host} socket={socket} accessToken={accessToken} />,
@@ -287,44 +289,44 @@ export function ServerSettingsModal() {
     {
       value: "moderation",
       group: "",
-      label: "Moderation",
+      label: t("Moderation"),
       icon: PiFlagFill,
       needs: ["view_reports", "view_bans", "ban_members", "view_audit_log"],
       pages: only([
             {
               value: "reports",
-              label: "Reports",
+              label: t("Reports"),
               needs: ["view_reports"],
               content: <ReportsPanel isOpen={isOpen && tab === "moderation"} socket={socket ?? null} serverHost={host} memberList={memberLists[host]} />,
             },
             {
               value: "bans",
-              label: "Bans",
+              label: t("Bans"),
               needs: ["view_bans", "ban_members"],
               content: <ServerBansTab host={host} socket={socket} accessToken={accessToken} onUnban={(grytUserId) => socket?.emit("server:unban", { accessToken, grytUserId })} />,
             },
-            { value: "audit", label: "Audit log", needs: ["view_audit_log"], content: <ServerAuditTab host={host} socket={socket} accessToken={accessToken} /> },
+            { value: "audit", label: t("Audit log"), needs: ["view_audit_log"], content: <ServerAuditTab host={host} socket={socket} accessToken={accessToken} /> },
           ]),
     },
     {
       value: "integrations",
       group: "",
-      label: "Integrations",
+      label: t("Integrations"),
       icon: PiRobotFill,
       needs: ["manage_bots", "manage_webhooks", ...(isOwner ? ["manage_server"] : [])],
       pages: only([
-            { value: "bots", label: "Bots", description: "Let a bot post and answer in channels", action: "Add a bot", needs: ["manage_bots"], content: <ServerBotsTab host={host} socket={socket} accessToken={accessToken} /> },
+            { value: "bots", label: t("Bots"), description: t("Let a bot post and answer in channels"), action: t("Add a bot"), needs: ["manage_bots"], content: <ServerBotsTab host={host} socket={socket} accessToken={accessToken} /> },
             {
               value: "webhooks",
               label: "Webhooks",
-              description: "Post into a channel from another service",
-              action: "Add a webhook",
+              description: t("Post into a channel from another service"),
+              action: t("Add a webhook"),
               needs: ["manage_webhooks"],
               content: <ServerWebhooksTab host={host} channels={host ? serverDetailsList[host]?.channels ?? [] : []} />,
             },
             // Owner only, like the server's bridge routes: it writes as other people.
             ...(isOwner && serverDetailsList[host]?.server_info?.discord_bridge
-              ? [{ value: "discord", label: "Discord", description: "Keep a Discord server in step with this one", action: "Link Discord", content: <ServerDiscordTab host={host} members={memberLists[host] ?? []} /> }]
+              ? [{ value: "discord", label: "Discord", description: t("Keep a Discord server in step with this one"), action: t("Link Discord"), content: <ServerDiscordTab host={host} members={memberLists[host] ?? []} /> }]
               : []),
           ]),
     },
@@ -333,7 +335,7 @@ export function ServerSettingsModal() {
           {
             value: "hosting",
             group: "" as const,
-            label: "Hosting",
+            label: t("Hosting"),
             icon: cloudUsage ? PiCloudFill : PiHardDrivesFill,
             content: (
               <div className="flex flex-col gap-6">
@@ -381,7 +383,7 @@ export function ServerSettingsModal() {
       {serverInfo?.version && (
         <div className="flex items-center gap-2">
           <span className="text-xs text-gryt-muted" style={{ opacity: 0.5 }}>
-            Server v{serverInfo.version}
+            {t("Server v")}{serverInfo.version}
           </span>
           {versionLoading && <Spinner size={16} />}
           {versionStatus?.server.updateAvailable && (
@@ -417,7 +419,7 @@ export function ServerSettingsModal() {
       {versionStatus?.worker && (
         <div className="flex items-center gap-2">
           <span className="text-xs text-gryt-muted" style={{ opacity: 0.5 }}>
-            Media worker{" "}
+            {t("Media worker")}{" "}
             {versionStatus.worker.current
               ? `v${versionStatus.worker.current}`
               : "—"}
@@ -480,12 +482,12 @@ export function ServerSettingsModal() {
         <div className="flex flex-col gap-4 h-full">
           <div className="flex items-center gap-2">
             {drawer && allowTabs && (
-              <IconButton aria-label="Settings pages" aria-expanded={menuOpen} onClick={() => setMenuOpen(true)}>
+              <IconButton aria-label={t("Settings pages")} aria-expanded={menuOpen} onClick={() => setMenuOpen(true)}>
                 <PiList size={18} />
               </IconButton>
             )}
             <div className="flex flex-col min-w-0">
-              <Dialog.Title>Server settings</Dialog.Title>
+              <Dialog.Title>{t("Server settings")}</Dialog.Title>
               {drawer && allowTabs && <span className="text-xs text-gryt-muted truncate">{tabLabel}</span>}
             </div>
           </div>
@@ -505,7 +507,7 @@ export function ServerSettingsModal() {
                     <div aria-hidden onClick={() => setMenuOpen(false)} className="gryt-settings-scrim" />
                   )}
                   <nav
-                    aria-label="Settings pages"
+                    aria-label={t("Settings pages")}
                     inert={drawer && !menuOpen}
                     className={drawer ? "gryt-settings-drawer" : undefined}
                     data-open={drawer ? menuOpen : undefined}
@@ -513,13 +515,13 @@ export function ServerSettingsModal() {
                   >
                     {drawer && (
                       <div className="flex items-center gap-2" style={{ marginBottom: 8 }}>
-                        <IconButton tone="primary" aria-label="Close menu" onClick={() => setMenuOpen(false)} style={{ background: "var(--gryt-accent-a3)" }}>
+                        <IconButton tone="primary" aria-label={t("Close menu")} onClick={() => setMenuOpen(false)} style={{ background: "var(--gryt-accent-a3)" }}>
                           <PiList size={18} />
                         </IconButton>
-                        <span className="text-lg font-bold">Server settings</span>
+                        <span className="text-lg font-bold">{t("Server settings")}</span>
                       </div>
                     )}
-                    <Tabs.List aria-label="Server settings" className="gap-1">
+                    <Tabs.List aria-label={t("Server settings")} className="gap-1">
                       {TAB_GROUPS.map((group, i) => (
                         <Fragment key={group.label}>
                           {group.label && (
@@ -567,7 +569,7 @@ export function ServerSettingsModal() {
                   <div style={{ flex: 1, overflow: "auto", minWidth: 0, minHeight: 0, isolation: "isolate" }}>
                     {!permissionKnown ? (
                       <span className="text-sm text-gryt-muted" style={{ marginBottom: 12 }}>
-                        Loading permissions…
+                        {t("Loading permissions…")}
                       </span>
                     ) : null}
                     {TAB_CONFIG.map(({ value, content, pages }) => (
@@ -581,7 +583,7 @@ export function ServerSettingsModal() {
             ) : (
               <div className="flex flex-col gap-3">
                 <span className="text-sm text-gryt-muted">
-                  Your role does not include any of the permissions these settings need.
+                  {t("Your role does not include any of the permissions these settings need.")}
                 </span>
               </div>
             )

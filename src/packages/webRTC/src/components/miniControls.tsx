@@ -1,3 +1,4 @@
+import { useTranslation } from "react-i18next";
 import { CallControlButton, controlState, IconButton, LEAVE_CLASS } from "@gryt/ui";
 import { useCamera, useScreenShare, useSFU } from "@gryt/voice";
 import { AnimatePresence, motion, type Variants } from "motion/react";
@@ -34,6 +35,7 @@ export function MiniControls({
   /** "popout" is the pop-out window's hover bar: a left-to-right row on the capsule, without the call's face. */
   direction: "row" | "column" | "popout";
 }) {
+  const { t } = useTranslation();
   const inACall = useInACall();
   const {
     isMuted,
@@ -101,10 +103,10 @@ export function MiniControls({
             <motion.div variants={buttonAnimations}>
               <CallControlButton
                 state={controlState(isServerMuted, isMuted)}
-                aria-label={(isMuted || isServerMuted) ? "Unmute microphone" : "Mute microphone"}
+                aria-label={(isMuted || isServerMuted) ? t("Unmute microphone") : t("Mute microphone")}
                 onClick={() => {
                   if (isServerMuted) {
-                    toast("You are server muted by an admin.", { icon: <PiMicrophoneSlashFill size={18} />, id: "server-muted" });
+                    toast(t("You are server muted by an admin."), { icon: <PiMicrophoneSlashFill size={18} />, id: "server-muted" });
                     return;
                   }
                   setIsMuted(!isMuted);
@@ -117,10 +119,10 @@ export function MiniControls({
             <motion.div variants={buttonAnimations}>
               <CallControlButton
                 state={controlState(isServerDeafened, isDeafened)}
-                aria-label={(isDeafened || isServerDeafened) ? "Undeafen" : "Deafen"}
+                aria-label={(isDeafened || isServerDeafened) ? t("Undeafen") : t("Deafen")}
                 onClick={() => {
                   if (isServerDeafened) {
-                    toast("You are server deafened by an admin.", { icon: <PiSpeakerSlashFill size={18} />, id: "server-deafened" });
+                    toast(t("You are server deafened by an admin."), { icon: <PiSpeakerSlashFill size={18} />, id: "server-deafened" });
                     return;
                   }
                   setIsDeafened(!isDeafened);
@@ -139,7 +141,7 @@ export function MiniControls({
               <motion.div variants={buttonAnimations}>
                 <CallControlButton
                   state={cameraEnabled ? "live" : "idle"}
-                  aria-label={cameraEnabled ? "Turn camera off" : "Turn camera on"}
+                  aria-label={cameraEnabled ? t("Turn camera off") : t("Turn camera on")}
                   data-media
                   onClick={() => (cameraEnabled ? setCameraEnabled(false) : openAndPress("camera"))}
                 >
@@ -152,7 +154,7 @@ export function MiniControls({
               <motion.div variants={buttonAnimations}>
                 <CallControlButton
                   state={screenShareActive ? "live" : "idle"}
-                  aria-label={screenShareActive ? "Stop sharing" : "Share your screen"}
+                  aria-label={screenShareActive ? t("Stop sharing") : t("Share your screen")}
                   data-media
                   onClick={() => (screenShareActive ? stopScreenShare() : openAndPress("share"))}
                 >
@@ -171,7 +173,7 @@ export function MiniControls({
 
             <motion.div variants={buttonAnimations}>
               <IconButton tone="danger" size="xsmall" className={LEAVE_CLASS}
-                aria-label={inACall ? "Hang up" : "Leave voice channel"}
+                aria-label={inACall ? t("Hang up") : t("Leave voice channel")}
                 onClick={() => {
                   // Local capture is stopped inside disconnect(). GRYT-305.
                   void disconnect();

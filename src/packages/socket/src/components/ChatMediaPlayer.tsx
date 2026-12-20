@@ -1,3 +1,4 @@
+import { useTranslation } from "react-i18next";
 import { Button, Spinner, VideoPlayer } from "@gryt/ui";
 import { type CSSProperties, useCallback, useLayoutEffect, useRef } from "react";
 
@@ -131,6 +132,7 @@ export function ChatSealedVideo({
   volume: number;
   onVolumeChange: (v: number) => void;
 }) {
+  const { t } = useTranslation();
   const { src, phase, start } = video;
   const box = useRef<HTMLDivElement | null>(null);
   const focused = useRef(false);
@@ -166,7 +168,7 @@ export function ChatSealedVideo({
       {!src && phase !== "failed" && (
         <button
           type="button"
-          aria-label={phase === "opening" ? "Loading video" : "Play video"}
+          aria-label={phase === "opening" ? t("Loading video") : t("Play video")}
           aria-disabled={phase === "opening" || undefined}
           onClick={phase === "opening" ? undefined : press}
           className="absolute inset-0 grid cursor-pointer place-items-center rounded-(--gryt-radius-md) focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-gryt-accent-light aria-disabled:cursor-progress"
@@ -174,7 +176,7 @@ export function ChatSealedVideo({
           {/* Drawn over the player's play button, the same size and colour, so the button turns into the spinner. */}
           {phase === "opening" && (
             <span className="grid h-14 w-14 place-items-center rounded-(--gryt-radius-control) bg-gryt-accent">
-              <Spinner size={28} aria-label="Loading video" className="text-gryt-on-accent" />
+              <Spinner size={28} aria-label={t("Loading video")} className="text-gryt-on-accent" />
             </span>
           )}
         </button>
@@ -185,9 +187,9 @@ export function ChatSealedVideo({
           className="absolute inset-0 flex flex-col items-center justify-center gap-3 rounded-(--gryt-radius-md) bg-gryt-surface-raised p-4 text-center text-gryt-text"
         >
           <PiWarningCircle size={32} aria-hidden />
-          <p className="m-0 text-sm">This video couldn't be played.</p>
+          <p className="m-0 text-sm">{t("This video couldn't be played.")}</p>
           <Button size="xsmall" tone="neutral" onClick={press}>
-            Try again
+            {t("Try again")}
           </Button>
         </div>
       )}

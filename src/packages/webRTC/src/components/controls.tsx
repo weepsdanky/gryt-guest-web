@@ -1,3 +1,4 @@
+import { useTranslation } from "react-i18next";
 import { BAR_BUTTON_STYLE, BAR_SOLO_CLASS, CallControlButton, controlState, IconButton, LEAVE_CLASS, SPLIT_BUTTON_CLASS, SplitControl, Tooltip } from "@gryt/ui";
 import { getIsBrowserSupported, SFUConnectionState, useCamera, useScreenShare } from "@gryt/voice";
 import { useSFU } from "@gryt/voice";
@@ -55,6 +56,7 @@ const BAR_SIZE = "large";
 const BAR_ICON = 20;
 
 export function Controls({ onDisconnect }: ControlsProps) {
+  const { t } = useTranslation();
   // A call is hung up; a voice channel is only left (GRYT-1785).
   const inACall = useInACall();
   const [isBrowserSupported] = useState(getIsBrowserSupported());
@@ -397,15 +399,15 @@ export function Controls({ onDisconnect }: ControlsProps) {
     if (!prev || !isConnected || prev.channel !== currentChannelConnected) return;
     if (prev.video && !mayShareVideo && cameraEnabled) {
       setCameraEnabled(false);
-      toast.error("You can't share video in this channel any more, so your camera is off.", { id: "share-video-taken" });
+      toast.error(t("You can't share video in this channel any more, so your camera is off."), { id: "share-video-taken" });
     }
     if (prev.screen && !mayShareScreen && screenShareActive) {
       stopScreenShare();
-      toast.error("You can't share your screen in this channel any more, so the share stopped.", { id: "share-screen-taken" });
+      toast.error(t("You can't share your screen in this channel any more, so the share stopped."), { id: "share-screen-taken" });
     }
     if (prev.speak && !maySpeak && !isMuted) {
       setIsMuted(true);
-      toast.error("You can't speak in this channel any more, so you're muted.", { id: "speak-taken" });
+      toast.error(t("You can't speak in this channel any more, so you're muted."), { id: "speak-taken" });
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [isConnected, currentChannelConnected, mayShareVideo, mayShareScreen, maySpeak]);
@@ -419,7 +421,7 @@ export function Controls({ onDisconnect }: ControlsProps) {
 
   function handleMute() {
     if (isServerMuted) {
-      toast("You are server muted by an admin.", { icon: <PiMicrophoneSlashFill size={18} />, id: "server-muted" });
+      toast(t("You are server muted by an admin."), { icon: <PiMicrophoneSlashFill size={18} />, id: "server-muted" });
       return;
     }
     setIsMuted(!isMuted);
@@ -427,7 +429,7 @@ export function Controls({ onDisconnect }: ControlsProps) {
 
   function handleDeafen() {
     if (isServerDeafened) {
-      toast("You are server deafened by an admin.", { icon: <PiSpeakerSlashFill size={18} />, id: "server-deafened" });
+      toast(t("You are server deafened by an admin."), { icon: <PiSpeakerSlashFill size={18} />, id: "server-deafened" });
       return;
     }
     setIsDeafened(!isDeafened);
@@ -461,13 +463,13 @@ export function Controls({ onDisconnect }: ControlsProps) {
             arrowOpen={micMenuOpen}
             arrow={<MicMenu state={controlState(isServerMuted, isMuted)} open={micMenuOpen} onOpenChange={setMicMenuOpen} />}
           >
-            <MaybeTooltip content={isServerMuted ? "Server muted by admin" : null}>
+            <MaybeTooltip content={isServerMuted ? t("Server muted by admin") : null}>
               <CallControlButton
                 size={BAR_SIZE}
                 style={BAR_BUTTON_STYLE}
                 state={controlState(isServerMuted, isMuted)}
                 idleClassName={SPLIT_BUTTON_CLASS}
-                aria-label={(isMuted || isServerMuted) ? "Unmute microphone" : "Mute microphone"}
+                aria-label={(isMuted || isServerMuted) ? t("Unmute microphone") : t("Mute microphone")}
                 onClick={handleMute}
               >
                 {(isMuted || isServerMuted) ? <PiMicrophoneSlashFill size={BAR_ICON} /> : <PiMicrophoneFill size={BAR_ICON} />}
@@ -480,13 +482,13 @@ export function Controls({ onDisconnect }: ControlsProps) {
             arrowOpen={headsetMenuOpen}
             arrow={<HeadsetMenu state={controlState(isServerDeafened, isDeafened)} open={headsetMenuOpen} onOpenChange={setHeadsetMenuOpen} />}
           >
-            <MaybeTooltip content={isServerDeafened ? "Server deafened by admin" : null}>
+            <MaybeTooltip content={isServerDeafened ? t("Server deafened by admin") : null}>
               <CallControlButton
                 size={BAR_SIZE}
                 style={BAR_BUTTON_STYLE}
                 state={controlState(isServerDeafened, isDeafened)}
                 idleClassName={SPLIT_BUTTON_CLASS}
-                aria-label={(isDeafened || isServerDeafened) ? "Undeafen" : "Deafen"}
+                aria-label={(isDeafened || isServerDeafened) ? t("Undeafen") : t("Deafen")}
                 onClick={handleDeafen}
               >
                 {(isDeafened || isServerDeafened) ? <PiSpeakerSlashFill size={BAR_ICON} /> : <PiSpeakerHighFill size={BAR_ICON} />}
@@ -500,9 +502,9 @@ export function Controls({ onDisconnect }: ControlsProps) {
 
           {/* Only where the OS can take audio per application, which is Windows. */}
           {canMuteScreenAudio && canPickAudioSources && (
-            <Tooltip title="Choose which apps you're sharing audio from">
+            <Tooltip title={t("Choose which apps you're sharing audio from")}>
               <IconButton tone="neutral" size={BAR_SIZE} style={BAR_BUTTON_STYLE} className={BAR_SOLO_CLASS}
-                aria-label="Choose which apps you're sharing audio from"
+                aria-label={t("Choose which apps you're sharing audio from")}
                 onClick={() => setShowAudioSourcesModal(true)}
               >
                 <PiSlidersHorizontalFill size={BAR_ICON} />
@@ -511,13 +513,13 @@ export function Controls({ onDisconnect }: ControlsProps) {
           )}
 
           {/* The only solid red in the bar, so it reads as leaving rather than as another toggle. */}
-          <Tooltip title={inACall ? "Hang up" : "Leave"}>
+          <Tooltip title={inACall ? t("Hang up") : t("Leave")}>
             <CallControlButton
               size={BAR_SIZE}
               style={BAR_BUTTON_STYLE}
               state="idle"
               className={LEAVE_CLASS}
-              aria-label={inACall ? "Hang up" : "Leave voice channel"}
+              aria-label={inACall ? t("Hang up") : t("Leave voice channel")}
               onClick={handleDisconnect}
             >
               {inACall ? <PiPhoneDisconnectFill size={BAR_ICON} /> : <PiSignOutFill size={BAR_ICON} />}

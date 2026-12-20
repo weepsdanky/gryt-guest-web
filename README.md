@@ -23,9 +23,19 @@ yarn vite --host 127.0.0.1
 
 入口代码见 [访客模式](src/lib/guestWeb.ts)、[账号初始化](src/packages/common/src/auth/keycloak.ts) 和 [邀请链接](src/packages/common/src/utils/invite.ts)。本仓库只包含客户端。线上站点独立部署，合并代码不会自动上线。
 
+## 网页语言
+
+网页提供简体中文和英文。首次打开可在欢迎页或邀请弹窗选择语言。加入服务器后，打开左下角个人菜单，选择「设置」，在标题旁切换。选择保存在当前浏览器的当前站点，切换时无需刷新。桌面版保持英文。
+
+Docker 可用 `GRYT_WEB_LANGUAGE=zh-CN` 指定简体中文，也可设为 `en` 或默认的 `auto`（跟随浏览器）。用户手动选择的语言优先。多个站点可以部署同一份镜像，各自设置默认语言。
+
+翻译从 [src/i18n](src/i18n/README.md) 开始。当前覆盖邀请、入服、聊天、语音、屏幕共享、常用设置和部分管理界面。部分高级功能、第三方组件以及服务器返回的提示仍可能显示英文。
+
 ## 测试和协作
 
 ```sh
+yarn test:i18n
+yarn test:settings-index
 yarn test:invite-link
 yarn test:auth-outage
 yarn test:service-status

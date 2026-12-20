@@ -1,3 +1,4 @@
+import { useTranslation } from "react-i18next";
 import { ContextMenu, Menu } from "@gryt/ui";
 import { type ReactNode, useSyncExternalStore } from "react";
 
@@ -60,6 +61,7 @@ export function NotificationLevelMenu({
   inMenu?: boolean;
   icon?: ReactNode;
 }) {
+  const { t } = useTranslation();
   // The two share their parts' names and props, so one tree draws either.
   const M = (inMenu ? Menu : ContextMenu) as typeof ContextMenu;
   /* Subscribed to the whole store rather than the servers map, so picking a
@@ -89,23 +91,23 @@ export function NotificationLevelMenu({
   // A DM has no folder or server above it, and in a 1:1 every message is aimed at you.
   const choices: { label: string; value: NotificationLevel | null }[] = dm
     ? [
-        { label: "Everything", value: "all" },
-        ...(scope.id.startsWith("dm_g") ? [{ label: "Only mentions", value: "mentions" as const }] : []),
-        { label: "Nothing", value: "none" },
+        { label: t("Everything"), value: "all" },
+        ...(scope.id.startsWith("dm_g") ? [{ label: t("Only mentions"), value: "mentions" as const }] : []),
+        { label: t("Nothing"), value: "none" },
       ]
     : [
-        { label: "Everything", value: "all" },
-        { label: "Only mentions", value: "mentions" },
-        { label: "Nothing", value: "none" },
+        { label: t("Everything"), value: "all" },
+        { label: t("Only mentions"), value: "mentions" },
+        { label: t("Nothing"), value: "none" },
         {
-          label: `Default (${LEVEL_WORDS[inherited]})`,
+          label: t("Default ({{level}})", { level: t(LEVEL_WORDS[inherited]) }),
           value: null,
         },
       ];
 
   return (
     <M.SubmenuRoot>
-      <M.SubmenuTrigger>{icon}Notifications</M.SubmenuTrigger>
+      <M.SubmenuTrigger>{icon}{t("Notifications")}</M.SubmenuTrigger>
       <M.Portal>
         <M.Positioner>
           <M.Popup>
@@ -142,8 +144,8 @@ export function NotificationLevelMenu({
                 <M.Group>
                   <M.GroupLabel>
                     {global === "none"
-                      ? "Everything is muted in settings"
-                      : "Settings limits this to mentions"}
+                      ? t("Everything is muted in settings")
+                      : t("Settings limits this to mentions")}
                   </M.GroupLabel>
                 </M.Group>
               </>
@@ -158,6 +160,7 @@ export function NotificationLevelMenu({
 /** The server menu's switch for leaving muted channels out of its sidebar. Both
     server menus show it, and it is the same setting in each. */
 export function HideMutedChannelsItem({ host }: { host: string }) {
+  const { t } = useTranslation();
   const on = useSyncExternalStore(
     subscribeToPrefs,
     () => getHideMuted(host),
@@ -165,13 +168,14 @@ export function HideMutedChannelsItem({ host }: { host: string }) {
   );
   return (
     <ContextMenu.CheckboxItem checked={on} onCheckedChange={(next) => setHideMuted(host, next)}>
-      Hide muted channels
+      {t("Hide muted channels")}
     </ContextMenu.CheckboxItem>
   );
 }
 
 /** Per server and per device. Role mentions and being named still get through. */
 export function SuppressEveryoneItem({ host }: { host: string }) {
+  const { t } = useTranslation();
   const on = useSyncExternalStore(
     subscribeToPrefs,
     () => getSuppressEveryone(host),
@@ -179,7 +183,7 @@ export function SuppressEveryoneItem({ host }: { host: string }) {
   );
   return (
     <ContextMenu.CheckboxItem checked={on} onCheckedChange={(next) => setSuppressEveryone(host, next)}>
-      Suppress @everyone and @here
+      {t("Suppress @everyone and @here")}
     </ContextMenu.CheckboxItem>
   );
 }

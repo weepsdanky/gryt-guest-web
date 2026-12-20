@@ -1,3 +1,4 @@
+import { useTranslation } from "react-i18next";
 import { Alert, Divider, IconButton, Select, type SelectOption, Slider, Tabs, Tooltip } from "@gryt/ui";
 import { useMicrophone, useScreenShare, useSpeakers } from "@gryt/voice";
 import { useSFU } from "@gryt/voice";
@@ -73,6 +74,7 @@ const PRESETS: Record<VoicePreset, { label: string; description: string }> = {
 };
 
 export function AudioSettings() {
+  const { t } = useTranslation();
   const {
     micID,
     setMicID,
@@ -368,9 +370,9 @@ export function AudioSettings() {
 
   return (
     <SettingsContainer>
-      <h2>Audio</h2>
+      <h2>{t("Audio")}</h2>
 
-      <SettingGroup title="Voice preset" description={PRESETS[preset].description}>
+      <SettingGroup title="Voice preset" description={t(PRESETS[preset].description)}>
         <Select
           value={preset}
           onValueChange={(v) => choosePreset(v as VoicePreset)}
@@ -384,7 +386,7 @@ export function AudioSettings() {
                 label: (
                   <span className="inline-flex items-center gap-2">
                     <Icon aria-hidden className="shrink-0 text-gryt-accent-11" size={16} />
-                    {PRESETS[key].label}
+                    {t(PRESETS[key].label)}
                   </span>
                 ),
               };
@@ -400,7 +402,7 @@ export function AudioSettings() {
           no visible cause. */}
       <SettingGroup
         title="Input mode"
-        description="Voice activity transmits whenever you speak above the noise gate. Push to talk only transmits while you hold a key, and hides the gate below."
+        description={t("Voice activity transmits whenever you speak above the noise gate. Push to talk only transmits while you hold a key, and hides the gate below.")}
       >
         <Tabs
           value={inputMode}
@@ -410,12 +412,12 @@ export function AudioSettings() {
         >
           {/* max-[339px]: tighter padding closes the 26px overflow at the
               300px Electron minimum without wrapping the sliding indicator. */}
-          <Tabs.List aria-label="Input mode" className="max-[339px]:gap-0.5">
+          <Tabs.List aria-label={t("Input mode")} className="max-[339px]:gap-0.5">
             <Tabs.Tab value="voice_activity" className="max-[339px]:px-2">
-              Voice activity
+              {t("Voice activity")}
             </Tabs.Tab>
             <Tabs.Tab value="push_to_talk" className="max-[339px]:px-2">
-              Push to talk
+              {t("Push to talk")}
             </Tabs.Tab>
             <Tabs.Indicator />
           </Tabs.List>
@@ -425,16 +427,16 @@ export function AudioSettings() {
       <Divider />
 
       {!audioContext && (
-        <Alert severity="warning"><span className="inline-flex items-start gap-2"><PiWarningFill size={16} />Microphone is initializing. Audio levels and noise gate will be visible once ready.</span></Alert>
+        <Alert severity="warning"><span className="inline-flex items-start gap-2"><PiWarningFill size={16} />{t("Microphone is initializing. Audio levels and noise gate will be visible once ready.")}</span></Alert>
       )}
 
       {/* ── Devices ── */}
-      <span className="font-bold text-gryt-muted">Devices</span>
+      <span className="font-bold text-gryt-muted">{t("Devices")}</span>
 
       <div className="flex flex-col gap-2">
         <div className="flex items-center justify-between">
-          <span className="font-medium">Microphone</span>
-          <Tooltip title="Refresh device list">
+          <span className="font-medium">{t("Microphone")}</span>
+          <Tooltip title={t("Refresh device list")}>
             <IconButton tone="neutral" size="xsmall" onClick={getDevices}>
               <PiArrowsClockwiseFill size={12} />
             </IconButton>
@@ -443,7 +445,7 @@ export function AudioSettings() {
         <Select
           value={micID || ""}
           onValueChange={(v) => setMicID(String(v))}
-          placeholder="Select microphone device"
+          placeholder={t("Select microphone device")}
           options={dedupeByValue(
             devices.map((device, index) => ({
               label: device.label || `Microphone ${index + 1}`,
@@ -457,8 +459,8 @@ export function AudioSettings() {
 
       <div className="flex flex-col gap-2">
         <div className="flex items-center justify-between">
-          <span className="font-medium">Speaker</span>
-          <Tooltip title="Refresh device list">
+          <span className="font-medium">{t("Speaker")}</span>
+          <Tooltip title={t("Refresh device list")}>
             <IconButton tone="neutral" size="xsmall" onClick={getOutputDevices}>
               <PiArrowsClockwiseFill size={12} />
             </IconButton>
@@ -467,9 +469,9 @@ export function AudioSettings() {
         <Select
           value={outputDeviceID || "default"}
           onValueChange={(v) => handleOutputDeviceChange(String(v))}
-          placeholder="Select output device"
+          placeholder={t("Select output device")}
           options={dedupeByValue([
-            { label: "Default", value: "default" },
+            { label: t("Default"), value: "default" },
             ...outputDevices.map((device, index) => ({
               label: device.label || `Speaker ${index + 1}`,
               value: device.deviceId || `speaker-${index}`,
@@ -481,11 +483,11 @@ export function AudioSettings() {
       <Divider />
 
       {/* ── Input ── */}
-      <span className="font-bold text-gryt-muted">Input</span>
+      <span className="font-bold text-gryt-muted">{t("Input")}</span>
 
       <SliderSetting
         title={`Microphone volume: ${micVolume}%`}
-        description="Your microphone input level (100% = unchanged, 200% = 2x boost). At 100%, with no processing and no gate, your microphone skips processing entirely."
+        description={t("Your microphone input level (100% = unchanged, 200% = 2x boost). At 100%, with no processing and no gate, your microphone skips processing entirely.")}
         value={micVolume}
         onChange={setMicVolume}
         max={MAX_VOLUME_PERCENT}
@@ -493,9 +495,9 @@ export function AudioSettings() {
 
       {audioContext && (
         <div className="flex flex-col gap-2">
-          <span className="font-medium">Audio Levels</span>
+          <span className="font-medium">{t("Audio Levels")}</span>
           <div className="flex flex-col gap-1">
-            <span className="text-gryt-muted">Audio Spectrum (Raw Input)</span>
+            <span className="text-gryt-muted">{t("Audio Spectrum (Raw Input)")}</span>
             <div style={{
               border: '1px solid var(--gryt-neutral-6)',
               borderRadius: '4px',
@@ -511,7 +513,7 @@ export function AudioSettings() {
           </div>
           <div className="flex flex-col gap-1">
             <span className="text-gryt-muted">
-              Status: {audioContext ? "Active" : "Inactive"}
+              {t("Status:")} {audioContext ? t("Active") : t("Inactive")}
               {loopbackEnabled && " | Playback on"}
             </span>
           </div>
@@ -520,10 +522,10 @@ export function AudioSettings() {
 
       {!isPTT && <div className="flex flex-col gap-2">
         <span className="font-medium">
-          Noise gate: {noiseGate}%
+          {t("Noise gate:")} {noiseGate}%
         </span>
         <span className="text-gryt-muted">
-          Audio below this level will be muted. The indicator shows your raw microphone input level.
+          {t("Audio below this level will be muted. The indicator shows your raw microphone input level.")}
         </span>
 
         <div style={{ position: 'relative' }}>
@@ -575,19 +577,19 @@ export function AudioSettings() {
 
         <div className="flex items-center justify-between">
           <span className="text-gryt-muted">
-            Raw Input: {Math.round(micRawVolume)}% | Processed: {Math.round(micLiveVolume)}%
+            {t("Raw Input:")} {Math.round(micRawVolume)}{t("% | Processed:")} {Math.round(micLiveVolume)}%
           </span>
           <span className="font-medium" color={MIC_GATE[gateState].color}>
-            {MIC_GATE[gateState].label}
+            {t(MIC_GATE[gateState].label)}
           </span>
         </div>
 
         <div className="flex flex-col gap-1 mt-2">
           <span className="font-medium">
-            Release: {noiseGateRelease} ms
+            {t("Release:")} {noiseGateRelease} {t("ms")}
           </span>
           <span className="text-gryt-muted">
-            How long the gate stays open after your voice drops below the threshold.
+            {t("How long the gate stays open after your voice drops below the threshold.")}
           </span>
           <Slider
             value={noiseGateRelease}
@@ -601,7 +603,7 @@ export function AudioSettings() {
 
       <ToggleSetting
         title="Test microphone"
-        description="Hear yourself through your speakers or headphones, to check what the processing is doing."
+        description={t("Hear yourself through your speakers or headphones, to check what the processing is doing.")}
         checked={loopbackEnabled}
         onCheckedChange={handleLoopbackChange}
       />
@@ -609,29 +611,29 @@ export function AudioSettings() {
       <Divider />
 
       {/* ── Voice Processing ── */}
-      <span className="font-bold text-gryt-muted">Voice Processing</span>
+      <span className="font-bold text-gryt-muted">{t("Voice Processing")}</span>
       <span className="text-gryt-muted">
-        While any of these is on, a limiter also runs to catch loud peaks. It adds about 10 ms.
+        {t("While any of these is on, a limiter also runs to catch loud peaks. It adds about 10 ms.")}
       </span>
 
       <ToggleSetting
         title="Noise reduction"
-        description="Removes background noise before your voice is sent. Runs in an AudioWorklet off the main thread, and adds about 20 ms."
+        description={t("Removes background noise before your voice is sent. Runs in an AudioWorklet off the main thread, and adds about 20 ms.")}
         checked={rnnoiseEnabled}
         onCheckedChange={setRnnoiseEnabled}
         statusText={rnnoiseEnabled
-          ? "RNNoise is active — background noise will be filtered"
+          ? t("RNNoise is active — background noise will be filtered")
           : undefined
         }
       />
 
       <ToggleSetting
         title="Auto gain"
-        description="Brings your microphone to a target volume. Quiet speech is boosted, loud speech is reduced. No delay of its own."
+        description={t("Brings your microphone to a target volume. Quiet speech is boosted, loud speech is reduced. No delay of its own.")}
         checked={autoGainEnabled}
         onCheckedChange={setAutoGainEnabled}
         statusText={autoGainEnabled
-          ? "Auto gain is active — your voice will be normalized to the target level"
+          ? t("Auto gain is active — your voice will be normalized to the target level")
           : undefined
         }
       />
@@ -639,7 +641,7 @@ export function AudioSettings() {
       {autoGainEnabled && (
         <SliderSetting
           title={`Target level: ${autoGainTargetDb} dB`}
-          description="The volume your voice is brought to. Lower is quieter, higher is louder."
+          description={t("The volume your voice is brought to. Lower is quieter, higher is louder.")}
           value={autoGainTargetDb}
           onChange={setAutoGainTargetDb}
           min={-30}
@@ -650,11 +652,11 @@ export function AudioSettings() {
 
       <ToggleSetting
         title="Compressor"
-        description="Narrows the gap between your quietest and loudest, so your level stays steadier. Runs after auto gain, and adds about 6 ms."
+        description={t("Narrows the gap between your quietest and loudest, so your level stays steadier. Runs after auto gain, and adds about 6 ms.")}
         checked={compressorEnabled}
         onCheckedChange={setCompressorEnabled}
         statusText={compressorEnabled
-          ? "Compressor is active — dynamic peaks will be tamed"
+          ? t("Compressor is active — dynamic peaks will be tamed")
           : undefined
         }
       />
@@ -662,7 +664,7 @@ export function AudioSettings() {
       {compressorEnabled && (
         <SliderSetting
           title={`Compression amount: ${compressorAmount}%`}
-          description="How aggressively to compress. Low = subtle leveling, high = heavy squash."
+          description={t("How aggressively to compress. Low = subtle leveling, high = heavy squash.")}
           value={compressorAmount}
           onChange={setCompressorAmount}
         />
@@ -673,7 +675,7 @@ export function AudioSettings() {
           stored flag is inverted here. */}
       <ToggleSetting
         title="Warn me when my microphone goes silent"
-        description="Says so if your microphone stops sending anything at all while you are in a voice channel. Some headsets mute their own noise floor between sentences, which looks the same from here, so turn this off if it keeps firing while you are audible."
+        description={t("Says so if your microphone stops sending anything at all while you are in a voice channel. Some headsets mute their own noise floor between sentences, which looks the same from here, so turn this off if it keeps firing while you are audible.")}
         checked={!micSilentWarningDismissed}
         onCheckedChange={(enabled) => setMicSilentWarningDismissed(!enabled)}
       />
@@ -681,11 +683,11 @@ export function AudioSettings() {
       <Divider />
 
       {/* ── Output ── */}
-      <span className="font-bold text-gryt-muted">Output</span>
+      <span className="font-bold text-gryt-muted">{t("Output")}</span>
 
       <SliderSetting
         title={`Output volume: ${outputVolume}%`}
-        description="Volume of all incoming audio (100% = unchanged, 200% = 2x boost)"
+        description={t("Volume of all incoming audio (100% = unchanged, 200% = 2x boost)")}
         value={outputVolume}
         onChange={setOutputVolume}
         max={MAX_VOLUME_PERCENT}
@@ -696,10 +698,10 @@ export function AudioSettings() {
       <Divider />
 
       {/* ── Screen Share ── */}
-      <span className="font-bold text-gryt-muted">Screen Share</span>
+      <span className="font-bold text-gryt-muted">{t("Screen Share")}</span>
 
       {nativeAudioActive && (
-        <Alert severity="success">Native audio capture is active — Gryt voices are excluded at the OS level.</Alert>
+        <Alert severity="success">{t("Native audio capture is active — Gryt voices are excluded at the OS level.")}</Alert>
       )}
 
     </SettingsContainer>

@@ -1,3 +1,4 @@
+import { useTranslation } from "react-i18next";
 import { Button, Chip, Divider, Select, Tooltip } from "@gryt/ui";
 import { CAMERA_FPS_OPTIONS, type CameraQuality, QUALITY_CONSTRAINTS, useCamera, useVideoStats } from "@gryt/voice";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
@@ -39,6 +40,7 @@ function resolutionTip(sent: Resolution | null, actual: Resolution | null | unde
 }
 
 export function CameraSettings() {
+  const { t } = useTranslation();
   const {
     cameraID,
     setCameraID,
@@ -222,10 +224,10 @@ export function CameraSettings() {
 
   return (
     <SettingsContainer>
-      <h2>Camera</h2>
+      <h2>{t("Camera")}</h2>
 
       <div className="flex flex-col gap-2">
-        <span className="font-medium">Preview</span>
+        <span className="font-medium">{t("Preview")}</span>
         <div className="flex items-center justify-center" style={{
             background: "var(--gryt-neutral-3)",
             borderRadius: "var(--gryt-radius-md)",
@@ -275,12 +277,12 @@ export function CameraSettings() {
           ) : (
             <div className="flex flex-col items-center gap-2 p-4">
               <span color={activeError ? "red" : "gray"}>
-                {activeError ?? "No camera detected"}
+                {activeError ?? t("No camera detected")}
               </span>
               {activeError && (
                 <Button tone="neutral" size="xsmall" onClick={startPreview}>
                   <PiArrowsClockwiseFill size={14} />
-                  Retry
+                  {t("Retry")}
                 </Button>
               )}
             </div>
@@ -291,14 +293,14 @@ export function CameraSettings() {
       <Divider />
 
       <div className="flex flex-col gap-2">
-        <span className="font-medium">Camera Device</span>
+        <span className="font-medium">{t("Camera Device")}</span>
         <Select
           value={cameraID || ""}
           onValueChange={(value) => setCameraID(String(value))}
-          placeholder="Select a camera"
+          placeholder={t("Select a camera")}
           options={
             devices.length === 0
-              ? [{ label: "No cameras found", value: "__none__", disabled: true }]
+              ? [{ label: t("No cameras found"), value: "__none__", disabled: true }]
               : devices.map((device, index) => ({
                   label: device.label || `Camera ${index + 1}`,
                   value: device.deviceId || `device-${device.label}`,
@@ -308,7 +310,7 @@ export function CameraSettings() {
       </div>
 
       <div className="flex flex-col gap-2">
-        <span className="font-medium">Video Quality</span>
+        <span className="font-medium">{t("Video Quality")}</span>
         <Select
           value={cameraQuality}
           onValueChange={(value) => setCameraQuality(String(value))}
@@ -320,7 +322,7 @@ export function CameraSettings() {
       </div>
 
       <div className="flex flex-col gap-2">
-        <span className="font-medium">Frame Rate</span>
+        <span className="font-medium">{t("Frame Rate")}</span>
         <Select
           value={String(cameraFps)}
           onValueChange={(v) => setCameraFps(Number(v))}
@@ -333,14 +335,14 @@ export function CameraSettings() {
 
       <ToggleSetting
         title="Flip camera"
-        description="Flips the video everyone else sees. This changes the stream itself, not just your preview."
+        description={t("Flips the video everyone else sees. This changes the stream itself, not just your preview.")}
         checked={cameraFlipped}
         onCheckedChange={setCameraFlipped}
       />
 
       <ToggleSetting
         title="Keep my face centered"
-        description="Cameras get cropped to fit a tile, so a face off to one side gets cut off. This checks where yours is every few seconds and moves everyone else's crop when you've moved. Detection runs on this machine; only two numbers are sent, never video."
+        description={t("Cameras get cropped to fit a tile, so a face off to one side gets cut off. This checks where yours is every few seconds and moves everyone else's crop when you've moved. Detection runs on this machine; only two numbers are sent, never video.")}
         checked={faceFramingEnabled}
         onCheckedChange={setFaceFramingEnabled}
       />
@@ -348,7 +350,7 @@ export function CameraSettings() {
 
       <ToggleSetting
         title="Mirror preview"
-        description="Mirrors your own preview. Nobody else sees any difference."
+        description={t("Mirrors your own preview. Nobody else sees any difference.")}
         checked={cameraMirrored}
         onCheckedChange={setCameraMirrored}
       />

@@ -1,3 +1,4 @@
+import { useTranslation } from "react-i18next";
 import { Avatar, PreviewCard, Skeleton, Tooltip } from "@gryt/ui";
 import { useSFU } from "@gryt/voice";
 import { motion } from "motion/react";
@@ -98,6 +99,7 @@ export function ConnectedUser({
   /** Their newest call message, peeking out of the row while the call is hidden (GRYT-1911). */
   peek?: string;
 }) {
+  const { t } = useTranslation();
   const hue = tileHue(nickname, avatarColor, { nickname, worn: avatarWorn });
   const rowRef = useRef<HTMLDivElement>(null);
   // Own-transport voice has no analyser; the transport reports its level, as on the tile (GRYT-1830).
@@ -169,7 +171,7 @@ export function ConnectedUser({
             <Skeleton variant="circular" width="12px" height="12px" />
           )}
           {screenShareEnabled && (
-            <Tooltip title={screenShareCount > 1 ? `Sharing ${screenShareCount} windows` : "Streaming"}>
+            <Tooltip title={screenShareCount > 1 ? `Sharing ${screenShareCount} windows` : t("Streaming")}>
               <div className="flex items-center gap-0.5 text-xs font-bold" style={{ color: "var(--gryt-accent-9)" }}>
                 <PiMonitorArrowUpFill size={14} />
                 {screenShareCount > 1 && screenShareCount}
@@ -177,7 +179,7 @@ export function ConnectedUser({
             </Tooltip>
           )}
           {cameraEnabled && (
-            <Tooltip title="Camera on">
+            <Tooltip title={t("Camera on")}>
               <div className="flex items-center">
                 <PiCameraFill size={14} color="var(--gryt-accent-9)" />
               </div>
@@ -187,7 +189,7 @@ export function ConnectedUser({
           {!isDeafened && isMuted && <PiMicrophoneSlashFill size={14} color="var(--gryt-danger-8)" />}
           {isAFK && (
             <span className="text-xs font-bold text-gryt-warning">
-              AFK
+              {t("AFK")}
             </span>
           )}
         </div>
@@ -222,6 +224,7 @@ function RowPeek({ text, row }: { text: string; row: RefObject<HTMLDivElement | 
 
 /** 28px of their camera. Its drawn size is reported, so the sender only needs its lowest layer. */
 function LiveDot({ stream, nickname, row }: { stream: MediaStream; nickname: string; row: RefObject<HTMLDivElement | null> }) {
+  const { t } = useTranslation();
   const { setShowVoiceView } = useSettings();
   return (
     <PreviewCard.Root>
@@ -259,7 +262,7 @@ function LiveDot({ stream, nickname, row }: { stream: MediaStream; nickname: str
               className="h-8 cursor-pointer rounded-full border-0 bg-gryt-neutral-5 text-[13px] font-bold text-gryt-neutral-12 hover:bg-gryt-neutral-6"
               onClick={() => setShowVoiceView(true)}
             >
-              Open the call
+              {t("Open the call")}
             </button>
           </PreviewCard.Popup>
         </PreviewCard.Positioner>

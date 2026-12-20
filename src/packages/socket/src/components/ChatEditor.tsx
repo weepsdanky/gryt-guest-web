@@ -1,3 +1,4 @@
+import { useTranslation } from "react-i18next";
 import { Menu } from "@gryt/ui";
 import { $isCodeNode, CodeNode } from "@lexical/code";
 import { autoLinkEmailMatcher, AutoLinkNode, autoLinkUrlMatcher, LinkNode } from "@lexical/link";
@@ -224,6 +225,7 @@ function $replaceQuery(start: (before: string) => number | null, nodes: LexicalN
 
 export const ChatEditor = forwardRef<ChatEditorHandle, ChatEditorProps>(
   ({ placeholder, unencrypted, disabled, allowFiles, maxFileSize, onSend, onCreatePoll, onArrowUpEmpty, onCancel, onTyping, onStopTyping, onChange, isEditing, memberList, channelList, serverHost, confirmMassMention }, ref) => {
+  const { t } = useTranslation();
     const { can } = useServerPermissions(serverHost || "");
     const [pendingFiles, setPendingFiles] = useState<PendingFile[]>([]);
     const [dragFrom, setDragFrom] = useState<number | null>(null);
@@ -313,7 +315,7 @@ export const ChatEditor = forwardRef<ChatEditorHandle, ChatEditorProps>(
       // Covers paste and drag-and-drop as well as the clip, which is why it is
       // here rather than only on the button.
       if (allowFiles === false) {
-        toast.error("You do not have permission to attach files here.");
+        toast.error(t("You do not have permission to attach files here."));
         return;
       }
       for (const file of files) {
@@ -641,7 +643,7 @@ export const ChatEditor = forwardRef<ChatEditorHandle, ChatEditorProps>(
       };
     }, []);
 
-    const hint = placeholder || "Type a message...";
+    const hint = placeholder || t("Type a message...");
     const canSend = length > 0 || pendingFiles.length > 0;
     const media = pendingFiles.filter((p) => p.previewUrl);
     return (
@@ -650,7 +652,7 @@ export const ChatEditor = forwardRef<ChatEditorHandle, ChatEditorProps>(
         {(allowFiles !== false || onCreatePoll) && (
           <Menu.Root>
             <Menu.Trigger
-              render={<button className="gryt-composer-add" type="button" aria-label="Add" disabled={disabled} />}
+              render={<button className="gryt-composer-add" type="button" aria-label={t("Add")} disabled={disabled} />}
             >
               <PiPlusBold size={20} />
             </Menu.Trigger>
@@ -660,13 +662,13 @@ export const ChatEditor = forwardRef<ChatEditorHandle, ChatEditorProps>(
                   {allowFiles !== false && (
                     <Menu.Item onClick={() => fileInputRef.current?.click()}>
                       <span className="chat-editor-plus-icon" data-accent><PiFilePlusFill size={18} /></span>
-                      Attach files
+                      {t("Attach files")}
                     </Menu.Item>
                   )}
                   {onCreatePoll && (
                     <Menu.Item onClick={onCreatePoll}>
                       <span className="chat-editor-plus-icon" data-accent><PiChartBarFill size={18} /></span>
-                      Poll
+                      {t("Poll")}
                     </Menu.Item>
                   )}
                 </Menu.Popup>
@@ -715,7 +717,7 @@ export const ChatEditor = forwardRef<ChatEditorHandle, ChatEditorProps>(
                     {pf.file.type.startsWith("video/") ? (
                       <video src={pf.previewUrl} muted preload="metadata" />
                     ) : (
-                      <img src={pf.previewUrl} alt="Upload preview" />
+                      <img src={pf.previewUrl} alt={t("Upload preview")} />
                     )}
                   </button>
                 ) : (
@@ -731,7 +733,7 @@ export const ChatEditor = forwardRef<ChatEditorHandle, ChatEditorProps>(
                   className="chat-editor-file-delete"
                   onClick={() => removeFile(pf.id)}
                   type="button"
-                  aria-label="Remove file"
+                  aria-label={t("Remove file")}
                 >
                   <PiX size={11} />
                 </button>
@@ -772,7 +774,7 @@ export const ChatEditor = forwardRef<ChatEditorHandle, ChatEditorProps>(
           members={channelList || []}
           onSelect={handleChannelSelect}
           onClose={() => setChannelQuery(null)}
-          title="Channels"
+          title={t("Channels")}
         />
         <LexicalComposer
           initialConfig={{
@@ -828,7 +830,7 @@ export const ChatEditor = forwardRef<ChatEditorHandle, ChatEditorProps>(
               <button
                 className="gryt-composer-emoji"
                 type="button"
-                aria-label="Insert emoji"
+                aria-label={t("Insert emoji")}
                 disabled={disabled}
                 // Keeps the picker's outside-press listener on document from closing it, so the click below toggles it shut.
                 onMouseDown={(e) => { if (emojiPickerOpen) e.stopPropagation(); }}
@@ -850,7 +852,7 @@ export const ChatEditor = forwardRef<ChatEditorHandle, ChatEditorProps>(
               <button
                 className="gryt-composer-send"
                 type="button"
-                aria-label="Send message"
+                aria-label={t("Send message")}
                 disabled={disabled}
                 onClick={handleSend}
               >

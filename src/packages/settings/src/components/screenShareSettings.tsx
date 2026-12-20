@@ -1,3 +1,4 @@
+import { useTranslation } from "react-i18next";
 import { Select, Switch } from "@gryt/ui";
 import { EXPERIMENTAL_FPS_OPTIONS, STANDARD_FPS_OPTIONS, useScreenShare } from "@gryt/voice";
 import { type ReactNode, useState } from "react";
@@ -64,6 +65,7 @@ function Field({ title, description, children }: { title: string; description: s
 
 /** What a share starts with. The picker sets quality per window on top of these. */
 export function ScreenShareSettings() {
+  const { t } = useTranslation();
   const {
     experimentalScreenShare, setExperimentalScreenShare,
     screenShareQuality, setScreenShareQuality,
@@ -88,49 +90,49 @@ export function ScreenShareSettings() {
   return (
     <SettingsContainer>
       <h2 className="text-lg">
-        Screen share
+        {t("Screen share")}
       </h2>
 
-      <Field title="Quality" description="The size a new share starts at. Lower uses less bandwidth.">
-        <Select value={screenShareQuality} onValueChange={(v) => setScreenShareQuality(String(v))} options={QUALITY_OPTIONS} />
+      <Field title={t("Quality")} description={t("The size a new share starts at. Lower uses less bandwidth.")}>
+        <Select value={screenShareQuality} onValueChange={(v) => setScreenShareQuality(String(v))} options={QUALITY_OPTIONS.map(({ label, value }) => ({ label: t(label), value }))} />
       </Field>
 
-      <Field title="Frame rate" description="Above 60 uses native capture, which only the Windows desktop app has.">
+      <Field title={t("Frame rate")} description={t("Above 60 uses native capture, which only the Windows desktop app has.")}>
         <Select value={String(screenShareFps)} onValueChange={(v) => setScreenShareFps(Number(v))} options={fpsOptions} />
       </Field>
 
-      <Field title="Gaming mode" description="Gives fast-moving content like games 50% more bitrate, so motion stays smooth.">
+      <Field title={t("Gaming mode")} description={t("Gives fast-moving content like games 50% more bitrate, so motion stays smooth.")}>
         <Switch checked={screenShareGamingMode} onCheckedChange={setScreenShareGamingMode} />
       </Field>
 
-      <Field title="Codec" description="H.264 runs on almost any GPU. VP9 and AV1 compress better but need a newer one (RTX 40+, Intel Arc, AMD RX 7000+).">
+      <Field title={t("Codec")} description={t("H.264 runs on almost any GPU. VP9 and AV1 compress better but need a newer one (RTX 40+, Intel Arc, AMD RX 7000+).")}>
         <Select
           value={screenShareCodec}
           onValueChange={(v) => setScreenShareCodec(v as ScreenShareCodec)}
-          options={CODEC_OPTIONS.filter((o) => codecs.includes(o.value)).map((o) => ({ label: o.label, value: o.value }))}
+          options={CODEC_OPTIONS.filter((o) => codecs.includes(o.value)).map((o) => ({ label: t(o.label), value: o.value }))}
         />
       </Field>
 
-      <Field title="Bitrate" description="Auto works it out from quality and frame rate. Higher is sharper but needs more upload.">
-        <Select value={String(screenShareMaxBitrate)} onValueChange={(v) => setScreenShareMaxBitrate(Number(v))} options={BITRATE_OPTIONS} />
+      <Field title={t("Bitrate")} description={t("Auto works it out from quality and frame rate. Higher is sharper but needs more upload.")}>
+        <Select value={String(screenShareMaxBitrate)} onValueChange={(v) => setScreenShareMaxBitrate(Number(v))} options={BITRATE_OPTIONS.map(({ label, value }) => ({ label: t(label), value }))} />
       </Field>
 
-      <Field title="SVC layers" description={svcOff ? "Only VP9 and AV1 have these. Pick one of them above to turn it on." : "Sends a few frame rates in one stream, so a slow connection can drop to a lower one."}>
+      <Field title={t("SVC layers")} description={svcOff ? t("Only VP9 and AV1 have these. Pick one of them above to turn it on.") : t("Sends a few frame rates in one stream, so a slow connection can drop to a lower one.")}>
         <Select
           value={screenShareScalabilityMode}
           onValueChange={(v) => setScreenShareScalabilityMode(v as ScalabilityMode)}
           disabled={svcOff}
-          options={SVC_OPTIONS}
+          options={SVC_OPTIONS.map(({ label, value }) => ({ label: t(label), value }))}
         />
       </Field>
 
       <ToggleSetting
         title="Experimental screen share"
-        description="Unlock high frame rate options (144, 165, 240 FPS) for screen sharing. These require significant bandwidth and may not work on all hardware."
+        description={t("Unlock high frame rate options (144, 165, 240 FPS) for screen sharing. These require significant bandwidth and may not work on all hardware.")}
         checked={experimentalScreenShare}
         onCheckedChange={setExperimentalScreenShare}
         statusText={experimentalScreenShare
-          ? "High FPS options (144, 165, 240) are available under Frame rate above"
+          ? t("High FPS options (144, 165, 240) are available under Frame rate above")
           : undefined
         }
       />

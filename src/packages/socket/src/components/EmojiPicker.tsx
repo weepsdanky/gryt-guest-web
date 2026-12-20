@@ -1,3 +1,4 @@
+import { useTranslation } from "react-i18next";
 import { createGrytTheme, EmojiPicker as GrytEmojiPicker, type EmojiPickerGroup, type EmojiPickerItem, GrytProvider, grytTheme, grytThemeToOptions } from "@gryt/ui";
 import { AirplaneTilt, Clock, Flag, ForkKnife, HandWaving, Heart, type Icon, Lightbulb, PawPrint, Smiley, SoccerBall, Sparkle } from "@phosphor-icons/react";
 import { createElement, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
@@ -61,6 +62,7 @@ const SECTION_LABELS: Record<string, string> = { "Smileys & Emotion": "Smileys",
 const icon = (id: string) => createElement(CATEGORY_ICONS[id] ?? Smiley, { size: 20, weight: "bold" });
 
 export function EmojiPickerContent({ onSelect, serverHost, withOtherServers = false, autoFocusSearch = true }: EmojiPickerContentProps) {
+  const { t } = useTranslation();
   const custom = useSyncExternalStore(onCustomEmojisChange, () => getCustomEmojis(serverHost));
   const allowed = useExternalEmojisAllowed(serverHost);
   const others = useMemo(() => (withOtherServers && allowed ? getOtherServersEmojis(serverHost) : []), [withOtherServers, allowed, serverHost, custom]); // eslint-disable-line react-hooks/exhaustive-deps
@@ -75,8 +77,8 @@ export function EmojiPickerContent({ onSelect, serverHost, withOtherServers = fa
       return entry ? [pickerItem(entry)] : [];
     });
     return [
-      { id: "server", label: "This server", icon: icon("server"), items: custom.map(pickerItem) },
-      { id: "recent", label: "Recently used", icon: icon("recent"), items: recent },
+      { id: "server", label: t("This server"), icon: icon("server"), items: custom.map(pickerItem) },
+      { id: "recent", label: t("Recently used"), icon: icon("recent"), items: recent },
       ...others.map(([host, entries]) => ({
         id: `other:${host}`,
         label: host,

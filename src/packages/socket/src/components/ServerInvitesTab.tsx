@@ -1,3 +1,5 @@
+import type { TFunction } from "i18next";
+import { useTranslation } from "react-i18next";
 import { Button, Select, Surface, Switch, TextField } from "@gryt/ui";
 import { useEffect, useMemo, useState } from "react";
 import toast from "react-hot-toast";
@@ -47,17 +49,17 @@ function toDate(v: string | Date | null | undefined): Date | null {
   return Number.isFinite(d.getTime()) ? d : null;
 }
 
-function formatExpiry(d: Date | null): string {
-  if (!d) return "Never";
+function formatExpiry(t: TFunction, d: Date | null): string {
+  if (!d) return t("Never");
   const diff = d.getTime() - Date.now();
-  if (diff <= 0) return "Expired";
+  if (diff <= 0) return t("Expired");
   const days = Math.floor(diff / 86_400_000);
   const hours = Math.floor((diff % 86_400_000) / 3_600_000);
   const minutes = Math.floor((diff % 3_600_000) / 60_000);
   const parts: string[] = [];
-  if (days > 0) parts.push(`${days}d`);
-  if (hours > 0) parts.push(`${hours}h`);
-  if (minutes > 0 || parts.length === 0) parts.push(`${minutes}m`);
+  if (days > 0) parts.push(t("{{days}}d", { days }));
+  if (hours > 0) parts.push(t("{{hours}}h", { hours }));
+  if (minutes > 0 || parts.length === 0) parts.push(t("{{minutes}}m", { minutes }));
   return parts.join(" ");
 }
 
@@ -78,6 +80,7 @@ export function ServerInvitesTab({
   socket?: Socket;
   accessToken: string | null;
 }) {
+  const { t } = useTranslation();
   const { servers: embeddedServers } = useEmbeddedServer();
 
   /* Roles an invite may be bound to, already filtered by the server — admin,
@@ -134,11 +137,11 @@ export function ServerInvitesTab({
 
   const refresh = async () => {
     if (!socket || !socket.connected) {
-      toast.error("Not connected to the server yet.");
+      toast.error(t("Not connected to the server yet."));
       return;
     }
     if (!accessToken) {
-      toast.error("Join the server first.");
+      toast.error(t("Join the server first."));
       return;
     }
     setLoading(true);
@@ -159,7 +162,7 @@ export function ServerInvitesTab({
     const raw = isRecord(payload) ? payload.invite : undefined;
     if (!isInviteItem(raw)) return;
     setInvites((prev) => [raw, ...prev.filter((p) => p.code !== raw.code)]);
-    toast.success("Invite created");
+    toast.success(t("Invite created"));
   });
 
   useSocketEvent<unknown>(socket, "server:invite:revoked", (payload) => {
@@ -178,8 +181,8 @@ export function ServerInvitesTab({
   }, [host, socket?.connected]);
 
   const create = async () => {
-    if (!socket || !socket.connected) return toast.error("Not connected to the server yet.");
-    if (!accessToken) return toast.error("Join the server first.");
+    if (!socket || !socket.connected) return toast.error(t("Not connected to the server yet."));
+    if (!accessToken) return toast.error(t("Join the server first."));
 
     const mu = Math.max(1, Math.min(1000, parseInt(maxUses || "1", 10) || 1));
     const ehRaw = expiresInHours.trim();
@@ -203,8 +206,8 @@ export function ServerInvitesTab({
   };
 
   const revoke = async (code: string) => {
-    if (!socket || !socket.connected) return toast.error("Not connected to the server yet.");
-    if (!accessToken) return toast.error("Join the server first.");
+    if (!socket || !socket.connected) return toast.error(t("Not connected to the server yet."));
+    if (!accessToken) return toast.error(t("Join the server first."));
     socket.emit("server:invites:revoke", { accessToken, code });
   };
 
@@ -214,9 +217,9 @@ export function ServerInvitesTab({
     const shareable = pickShareableHost(host, advertised);
 
     if (shareable.kind === "loopback-only") {
-      toast.error("This server has no address anyone else can reach.", { duration: 7000 });
+      toast.error(t("This server has no address anyone else can reach."), { duration: 7000 });
       toast(
-        "Add a public IP or hostname under Settings → My servers, then copy the invite again.",
+        t("Add a public IP or hostname under Settings → My servers, then copy the invite again."),
         { duration: 10000, icon: <PiInfoFill size={18} /> },
       );
       return;
@@ -227,11 +230,11 @@ export function ServerInvitesTab({
       await navigator.clipboard.writeText(url);
       toast.success(
         shareable.host === host
-          ? "Copied invite link"
-          : `Copied invite link for ${shareable.host}`,
+          ? t("Copied invite link")
+          : t("Copied invite link for {{host}}", { host: shareable.host }),
       );
     } catch {
-      toast.error("Failed to copy");
+      toast.error(t("Failed to copy"));
     }
   };
 
@@ -239,32 +242,32 @@ export function ServerInvitesTab({
     <div className="flex flex-col gap-4">
       <span className="text-sm">
         {isOpen
-          ? "Anyone can join this server without a code. Make an invite code when you want to limit uses or time, or give people a role."
-          : "This server is invite-only. Create invite codes to share with people you want to join."}
+          ? t("Anyone can join this server without a code. Make an invite code when you want to limit uses or time, or give people a role.")
+          : t("This server is invite-only. Create invite codes to share with people you want to join.")}
       </span>
 
       {isOpen && (
         <Surface>
           <div className="flex flex-col gap-2">
-            <span className="text-sm font-medium">Invite link</span>
+            <span className="text-sm font-medium">{t("Invite link")}</span>
             {openLink.kind === "ok" ? (
               <>
                 <div className="flex items-center gap-2">
                   <div style={{ flex: 1, minWidth: 0 }}>
-                    <TextField readOnly aria-label="Invite link" value={openLink.url} />
+                    <TextField readOnly aria-label={t("Invite link")} value={openLink.url} />
                   </div>
                   <Button size="small" onClick={() => void copyOpenLink()}>
                     <PiCopyFill size={16} />
-                    Copy
+                    {t("Copy")}
                   </Button>
                 </div>
                 <span className="text-xs text-gryt-muted">
-                  Anyone who can join this server can use this link.
+                  {t("Anyone who can join this server can use this link.")}
                 </span>
               </>
             ) : (
               <span className="text-xs text-gryt-muted">
-                {openLink.hosted ? `${NO_PUBLIC_ADDRESS} ${ADD_PUBLIC_ADDRESS}` : NO_PUBLIC_ADDRESS}
+                {openLink.hosted ? `${t(NO_PUBLIC_ADDRESS)} ${t(ADD_PUBLIC_ADDRESS)}` : t(NO_PUBLIC_ADDRESS)}
               </span>
             )}
           </div>
@@ -277,12 +280,12 @@ export function ServerInvitesTab({
             <div className="flex items-center gap-2" style={{ minWidth: 170, paddingTop: 22 }}>
               <Switch checked={infiniteUses} onCheckedChange={setInfiniteUses} />
               <span className="text-sm font-medium">
-                Infinite uses
+                {t("Infinite uses")}
               </span>
             </div>
             <div className="flex flex-col gap-1" style={{ minWidth: 140 }}>
               <span className="text-sm font-medium">
-                Max uses
+                {t("Max uses")}
               </span>
               <TextField
                 value={infiniteUses ? "∞" : maxUses}
@@ -293,29 +296,29 @@ export function ServerInvitesTab({
             </div>
             <div className="flex flex-col gap-1" style={{ minWidth: 180 }}>
               <span className="text-sm font-medium">
-                Expires (hours)
+                {t("Expires (hours)")}
               </span>
               <TextField
                 value={expiresInHours}
                 onChange={(e) => setExpiresInHours(e.target.value)}
-                placeholder="e.g. 24"
+                placeholder={t("e.g. 24")}
               />
             </div>
             <div className="flex flex-col gap-1" style={{ minWidth: 180 }}>
               <span className="text-sm font-medium">
-                Custom code
+                {t("Custom code")}
               </span>
               <TextField
                 value={customCode}
                 onChange={(e) => setCustomCode(e.target.value.replace(/[^a-zA-Z0-9_-]/g, ""))}
-                placeholder="Leave blank for random"
+                placeholder={t("Leave blank for random")}
               />
             </div>
             <div className="flex flex-col gap-1" style={{ flex: 1, minWidth: 220 }}>
               <span className="text-sm font-medium">
-                Note
+                {t("Note")}
               </span>
-              <TextField value={note} onChange={(e) => setNote(e.target.value)} placeholder="Optional" />
+              <TextField value={note} onChange={(e) => setNote(e.target.value)} placeholder={t("Optional")} />
             </div>
           </div>
           {/* The empty case says so instead of rendering nothing.
@@ -325,18 +328,15 @@ export function ServerInvitesTab({
               whether the feature was missing, broken, or simply off. */}
           {grantableRoles.length === 0 && (
             <div className="flex flex-col gap-1" style={{ minWidth: 220 }}>
-              <span className="text-sm font-medium">Gives the role</span>
+              <span className="text-sm font-medium">{t("Gives the role")}</span>
               <span className="text-xs text-gryt-muted">
-                No role can be handed out by an invite yet, so there&rsquo;s nothing to
-                pick here. Turn on &ldquo;Can be given out by an invite&rdquo; for a role in
-                the Role editor and it&rsquo;ll show up. Owner, admin, and any role that
-                can hand out permissions are never eligible.
+                {t("No role can be handed out by an invite yet, so there’s nothing to pick here. Turn on “Can be given out by an invite” for a role in the Role editor and it’ll show up. Owner, admin, and any role that can hand out permissions are never eligible.")}
               </span>
             </div>
           )}
           {grantableRoles.length > 0 && (
             <div className="flex flex-col gap-1" style={{ minWidth: 220 }}>
-              <span className="text-sm font-medium">Gives the role</span>
+              <span className="text-sm font-medium">{t("Gives the role")}</span>
               {/* NO_ROLE rather than "": Base UI renders an option whose value
                   is the empty string as the placeholder, so the choice
                   somebody made would show as no choice at all. */}
@@ -347,25 +347,22 @@ export function ServerInvitesTab({
                   setGrantsRole(value === NO_ROLE ? "" : String(value))
                 }
                 options={[
-                  { label: "No role, they join as normal", value: NO_ROLE },
+                  { label: t("No role, they join as normal"), value: NO_ROLE },
                   ...grantableRoles.map((r) => ({ label: r.name, value: r.id })),
                 ]}
               />
               <span className="text-xs text-gryt-muted">
-                Anybody joining on this link arrives holding that role, so the link is
-                worth as much as the role is. Set the uses or an expiry unless you mean
-                to hand it out forever. Only roles you have marked as invite-grantable
-                appear here, and only ones below your own.
+                {t("Anybody joining on this link arrives holding that role, so the link is worth as much as the role is. Set the uses or an expiry unless you mean to hand it out forever. Only roles you have marked as invite-grantable appear here, and only ones below your own.")}
               </span>
             </div>
           )}
           <div className="flex justify-end gap-2">
             <Button size="small" onClick={refresh} disabled={creating || loading}>
-              Refresh
+              {t("Refresh")}
             </Button>
             <Button size="small" onClick={create} disabled={creating}>
               <PiPlus size={16} />
-              Create invite
+              {t("Create invite")}
             </Button>
           </div>
         </div>
@@ -373,15 +370,15 @@ export function ServerInvitesTab({
 
       <div className="flex flex-col gap-2">
         <span className="text-sm font-medium">
-          Active &amp; past invites
+          {t("Active & past invites")}
         </span>
         {invites.length === 0 ? (
           <span className="text-sm">
-            No invites yet.
+            {t("No invites yet.")}
           </span>
         ) : (
           invites.map((i) => {
-            const expiry = formatExpiry(toDate(i.expiresAt));
+            const expiry = formatExpiry(t, toDate(i.expiresAt));
             const isInfinite = typeof i.maxUses === "number" && i.maxUses < 0;
             const uses = isInfinite
               ? `${typeof i.usesConsumed === "number" ? i.usesConsumed : 0} / ∞`
@@ -395,7 +392,7 @@ export function ServerInvitesTab({
                         {i.code}
                       </span>
                       <span className="text-xs">
-                        Uses: {uses} · Expires: {expiry}
+                        {t("Remaining uses:")} {uses} {t("· Expires:")} {expiry}
                         {i.revoked ? " · Revoked" : ""}
                       </span>
                       {i.note ? (
@@ -407,13 +404,13 @@ export function ServerInvitesTab({
                     <div className="flex gap-2">
                       <Button size="small" onClick={() => copy(i.code)}>
                         <PiCopyFill size={16} />
-                        Copy
+                        {t("Copy")}
                       </Button>
                       <Button size="small"
                         disabled={!!i.revoked}
                         onClick={() => revoke(i.code)}
                       >
-                        Revoke
+                        {t("Revoke")}
                       </Button>
                     </div>
                   </div>

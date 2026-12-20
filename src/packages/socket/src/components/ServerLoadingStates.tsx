@@ -1,3 +1,4 @@
+import { useTranslation } from "react-i18next";
 import { Button, Spinner } from "@gryt/ui";
 
 import { PiArrowsClockwiseFill, PiClockFill, PiWarningCircleFill, PiWifiSlashFill } from "../../../../lib/icons";
@@ -69,6 +70,7 @@ export const ServerLoadingStates = ({
   onSignIn,
   onResumeHere,
 }: ServerLoadingStatesProps) => {
+  const { t } = useTranslation();
   // The session ending is not a loading failure and Retry is the wrong verb.
   // Signing in is the only thing that changes the answer, so it is the only button.
   const signInHeading = serverFailure ? SIGN_IN_AGAIN[serverFailure.error] : undefined;
@@ -86,7 +88,7 @@ export const ServerLoadingStates = ({
               </span>
               <span className="text-sm text-gryt-muted" style={{ lineHeight: 1.5 }}>
                 {serverFailure?.message ||
-                  "Sign in again to reconnect to this server."}
+                  t("Sign in again to reconnect to this server.")}
               </span>
             </div>
             {/* A token that ran out and a device somebody signed out want
@@ -95,12 +97,12 @@ export const ServerLoadingStates = ({
                 to say it is allowed back. */}
             {serverFailure?.error === "session_ended" && onResumeHere ? (
               <Button size="small" onClick={onResumeHere} style={{ marginTop: 4 }}>
-                Use this server here again
+                {t("Use this server here again")}
               </Button>
             ) : (
               onSignIn && (
                 <Button size="small" onClick={onSignIn} style={{ marginTop: 4 }}>
-                  Sign in
+                  {t("Sign in")}
                 </Button>
               )
             )}
@@ -121,13 +123,13 @@ export const ServerLoadingStates = ({
             </div>
             <div className="flex flex-col gap-2 items-center">
               <span className="text-lg font-bold">
-                {wasRefused ? "You can't join this server" : "Failed to load server"}
+                {wasRefused ? t("You can't join this server") : t("Failed to load server")}
               </span>
               <span className="text-sm text-gryt-muted" style={{ lineHeight: 1.5 }}>
                 {serverFailure.error === "rate_limited"
-                  ? "You're being rate limited. Please wait a moment and try again."
+                  ? t("You're being rate limited. Please wait a moment and try again.")
                   : serverFailure.message ||
-                    "An error occurred while loading server details."}
+                    t("An error occurred while loading server details.")}
               </span>
             </div>
             {!wasRefused && (
@@ -136,7 +138,7 @@ export const ServerLoadingStates = ({
                 style={{ marginTop: 4 }}
               >
                 <PiArrowsClockwiseFill size={16} />
-                Retry
+                {t("Retry")}
               </Button>
             )}
           </div>
@@ -158,10 +160,10 @@ export const ServerLoadingStates = ({
             </div>
             <div className="flex flex-col gap-2 items-center">
               <span className="text-lg font-bold">
-                Reconnecting...
+                {t("Reconnecting...")}
               </span>
               <span className="text-sm text-gryt-muted" style={{ lineHeight: 1.5 }}>
-                Lost connection to the server. Attempting to reconnect automatically.
+                {t("Lost connection to the server. Attempting to reconnect automatically.")}
               </span>
             </div>
           </div>
@@ -182,11 +184,11 @@ export const ServerLoadingStates = ({
             </div>
             <div className="flex flex-col gap-2 items-center">
               <span className="text-lg font-bold">
-                Server identity not recognised
+                {t("Server identity not recognised")}
               </span>
               <span className="text-sm text-gryt-muted" style={{ lineHeight: 1.5 }}>
                 {refusalReason ??
-                  "This server could not prove it is the one you joined before."}
+                  t("This server could not prove it is the one you joined before.")}
               </span>
               {refusalHelpUrl && (
                 <a
@@ -195,7 +197,7 @@ export const ServerLoadingStates = ({
                   rel="noreferrer"
                   className="text-sm underline text-gryt-muted hover:text-gryt-text"
                 >
-                  How to fix this
+                  {t("How to fix this")}
                 </a>
               )}
             </div>
@@ -224,10 +226,10 @@ export const ServerLoadingStates = ({
           </div>
           <div className="flex flex-col gap-2 items-center">
             <span className="text-lg font-bold">
-              Taking longer than expected
+              {t("Taking longer than expected")}
             </span>
             <span className="text-sm text-gryt-muted" style={{ lineHeight: 1.5 }}>
-              The server is taking a while to respond. This could be due to network conditions or the server being under load.
+              {t("The server is taking a while to respond. This could be due to network conditions or the server being under load.")}
             </span>
           </div>
           <Button size="small"
@@ -235,7 +237,7 @@ export const ServerLoadingStates = ({
             style={{ marginTop: 4 }}
           >
             <PiArrowsClockwiseFill size={16} />
-            Retry
+            {t("Retry")}
           </Button>
         </div>
       </div>
@@ -245,14 +247,15 @@ export const ServerLoadingStates = ({
 
 /** Every channel was deleted, so there is nothing to open. */
 export function NoChannels({ onCreate }: { onCreate?: () => void }) {
+  const { t } = useTranslation();
   return (
     <div className="flex grow items-center justify-center p-4">
       <div style={cardStyle} className="flex flex-col items-center gap-3">
-        <span className="text-lg font-bold">No channels yet</span>
+        <span className="text-lg font-bold">{t("No channels yet")}</span>
         <span className="text-sm text-gryt-muted">
-          {onCreate ? "Make the first one and people can start talking." : "Nobody has made a channel here yet."}
+          {onCreate ? t("Make the first one and people can start talking.") : t("Nobody has made a channel here yet.")}
         </span>
-        {onCreate && <Button size="small" onClick={onCreate}>Create channel</Button>}
+        {onCreate && <Button size="small" onClick={onCreate}>{t("Create channel")}</Button>}
       </div>
     </div>
   );

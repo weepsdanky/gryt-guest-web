@@ -1,3 +1,4 @@
+import { useTranslation } from "react-i18next";
 import { type CallControlState, Popover, Select, SplitArrow } from "@gryt/ui";
 import { useSpeakers } from "@gryt/voice";
 import { useEffect } from "react";
@@ -14,6 +15,7 @@ export function HeadsetMenu({ state, open, onOpenChange }: {
   open: boolean;
   onOpenChange: (open: boolean) => void;
 }) {
+  const { t } = useTranslation();
   const { outputDeviceID, setOutputDeviceID, openSettings } = useSettings();
   const { devices, getOutputDevices, applyOutputDevice } = useSpeakers();
 
@@ -29,7 +31,7 @@ export function HeadsetMenu({ state, open, onOpenChange }: {
   };
 
   const options = [
-    { label: "Default", value: "default" },
+    { label: t("Default"), value: "default" },
     ...devices
       .filter((d) => d.deviceId && d.deviceId !== "default")
       .map((d, i) => ({ label: d.label || `Speaker ${i + 1}`, value: d.deviceId })),
@@ -37,14 +39,14 @@ export function HeadsetMenu({ state, open, onOpenChange }: {
 
   return (
     <Popover.Root open={open} onOpenChange={onOpenChange}>
-      <Popover.Trigger render={<SplitArrow state={state} open={open} aria-label="Speaker options" />} />
+      <Popover.Trigger render={<SplitArrow state={state} open={open} aria-label={t("Speaker options")} />} />
       <Popover.Portal>
         <Popover.Positioner side="top" align="start" sideOffset={12}>
-          <Popover.Popup aria-label="Speaker" initialFocus={(type) => type === "keyboard"} style={CALL_MENU_STYLE}>
-            <div className="px-2.5 pt-2 pb-1 text-xs font-bold text-gryt-muted">Speaker</div>
+          <Popover.Popup aria-label={t("Speaker")} initialFocus={(type) => type === "keyboard"} style={CALL_MENU_STYLE}>
+            <div className="px-2.5 pt-2 pb-1 text-xs font-bold text-gryt-muted">{t("Speaker")}</div>
             <div className="px-2.5 pt-0.5 pb-1.5">
               <Select
-                aria-label="Speaker"
+                aria-label={t("Speaker")}
                 value={outputDeviceID || "default"}
                 onValueChange={(v) => pick(String(v))}
                 options={options}
@@ -61,7 +63,7 @@ export function HeadsetMenu({ state, open, onOpenChange }: {
                 openSettings("audio");
               }}
             >
-              Open audio settings
+              {t("Open audio settings")}
               <PiArrowRightBold size={12} />
             </button>
           </Popover.Popup>

@@ -1,3 +1,4 @@
+import { useTranslation } from "react-i18next";
 import { hostnameOf } from "@gryt/core";
 import { AnimatePresence, motion } from "motion/react";
 import { type CSSProperties, type ReactNode, useState } from "react";
@@ -41,6 +42,7 @@ const GLASS: CSSProperties = {
 
 /** A link said in the call, as a small card; until the preview arrives, or if it never does, the bubble itself. */
 function LinkCard({ url, serverHost, onOpen, children }: { url: string; serverHost: string; onOpen?: () => void; children: ReactNode }) {
+  const { t } = useTranslation();
   const { data, failed, pictureSrc } = useLinkPreview(url, serverHost);
   if (failed || !data?.title) return children;
   const image = pictureSrc((data as LinkPreviewData & { imageId?: string | null }).imageId, data.image);
@@ -54,7 +56,7 @@ function LinkCard({ url, serverHost, onOpen, children }: { url: string; serverHo
       {image && <img src={image} alt="" className="block h-[90px] w-full object-cover" />}
       <div style={{ padding: "8px 12px" }}>
         <div className="truncate text-[13px] font-extrabold">{data.title}</div>
-        <div className="truncate text-xs" style={{ color: "#4b487c" }}>{hostnameOf(url)} · opens in the chat</div>
+        <div className="truncate text-xs" style={{ color: "#4b487c" }}>{hostnameOf(url)} {t("· opens in the chat")}</div>
       </div>
     </button>
   );
@@ -68,6 +70,7 @@ export function CallBubbles({ bubbles, typing, glass, serverHost, onAction }: {
   glass: boolean;
   onAction?: (kind: BubbleAction, messageId: string) => void;
 }) {
+  const { t } = useTranslation();
   const [hovered, setHovered] = useState<string | null>(null);
   if (!bubbles.length && !typing) return null;
   return (
@@ -147,7 +150,7 @@ export function CallBubbles({ bubbles, typing, glass, serverHost, onAction }: {
             key="typing"
             layout
             role="status"
-            aria-label="Typing"
+            aria-label={t("Typing")}
             initial={{ opacity: 0, scale: 0.8 }}
             animate={{ opacity: 1, scale: 1 }}
             exit={{ opacity: 0 }}

@@ -74,8 +74,10 @@ RUN printf '%s\n' \
   ': "${GRYT_AUTH_CALLBACK_URL:=https://gryt.chat/auth/callback}"' \
   ': "${GRYT_REPORTS_URL:=https://reports.gryt.chat}"' \
   'case "${GRYT_GUEST_WEB:-true}" in true|false) ;; *) echo "GRYT_GUEST_WEB must be true or false" >&2; exit 1 ;; esac' \
+  'case ${GRYT_WEB_LANGUAGE:-auto} in auto|zh-CN|en) ;; *) echo "Invalid GRYT_WEB_LANGUAGE" >&2; exit 1 ;; esac' \
   'cat > /usr/share/nginx/html/config.js <<EOF' \
   'window.__GRYT_CONFIG__ = {' \
+  '  GRYT_WEB_LANGUAGE: "${GRYT_WEB_LANGUAGE:-auto}",' \
   '  GRYT_GUEST_WEB: ${GRYT_GUEST_WEB:-true},' \
   '  GRYT_OIDC_ISSUER: "${GRYT_OIDC_ISSUER}",' \
   '  GRYT_OIDC_REALM: "${GRYT_OIDC_REALM}",' \
@@ -92,6 +94,6 @@ RUN printf '%s\n' \
 EXPOSE 80
 
 HEALTHCHECK --interval=30s --timeout=3s --start-period=5s --retries=3 \
-  CMD wget -qO- http://localhost/health || exit 1
+  CMD wget -qO- http://127.0.0.1/health || exit 1
 
 CMD ["nginx", "-g", "daemon off;"]

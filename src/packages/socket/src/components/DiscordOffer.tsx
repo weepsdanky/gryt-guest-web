@@ -1,3 +1,4 @@
+import { useTranslation } from "react-i18next";
 import { Button, Surface } from "@gryt/ui";
 import { useState } from "react";
 
@@ -15,6 +16,7 @@ function dismissed(host: string): boolean {
 
 /** In an empty channel, for the owner only, until "Not now". Server settings → Discord always has it. */
 export function DiscordOffer({ host }: { host: string }) {
+  const { t } = useTranslation();
   const [hidden, setHidden] = useState(() => dismissed(host));
   if (hidden) return null;
 
@@ -33,18 +35,18 @@ export function DiscordOffer({ host }: { host: string }) {
       <div className="flex items-center gap-3">
         <DiscordLogo size={24} color="#5865F2" />
         <div className="flex flex-col">
-          <span className="text-base font-bold">Running a Discord server already?</span>
+          <span className="text-base font-bold">{t("Running a Discord server already?")}</span>
           <span className="text-sm text-gryt-muted">
-            Bring it here: name, picture, channels, emoji and every message. You can keep both in step afterwards.
+            {t("Bring it here: name, picture, channels, emoji and every message. You can keep both in step afterwards.")}
           </span>
         </div>
       </div>
       <div className="flex items-center gap-2">
         <Button size="small" onClick={open}>
-          <DiscordLogo size={16} /> Bring a Discord server
+          <DiscordLogo size={16} /> {t("Bring a Discord server")}
         </Button>
         <span className="flex-1" />
-        <Button size="small" tone="ghost" onClick={notNow}>Not now</Button>
+        <Button size="small" tone="ghost" onClick={notNow}>{t("Not now")}</Button>
       </div>
     </Surface>
   );

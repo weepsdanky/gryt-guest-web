@@ -1,3 +1,4 @@
+import { useTranslation } from "react-i18next";
 import { ContextMenu, Slider } from "@gryt/ui";
 import type { ReactNode } from "react";
 import toast from "react-hot-toast";
@@ -94,6 +95,7 @@ export function UserContextMenu({
   isBlocked,
   onReport,
 }: UserContextMenuProps) {
+  const { t } = useTranslation();
   const { userVolumes, updateUserVolume, resetUserVolume, openSettings } = useSettings();
   const { has, can, roles } = useServerPermissions(serverHost || "");
   const friendship = useFriendState(serverHost, isSelf ? undefined : serverUserId);
@@ -106,8 +108,8 @@ export function UserContextMenu({
   const handleCopyId = () => {
     if (!serverUserId) return;
     navigator.clipboard.writeText(serverUserId).then(
-      () => toast.success("Copied user ID"),
-      () => toast.error("Failed to copy"),
+      () => toast.success(t("Copied user ID")),
+      () => toast.error(t("Failed to copy")),
     );
   };
 
@@ -137,12 +139,12 @@ export function UserContextMenu({
           </ContextMenu.Group>
           <ContextMenu.Separator />
           <ContextMenu.Item onClick={() => openSettings("profile")}>
-            Edit Profile
+            {t("Edit Profile")}
           </ContextMenu.Item>
           {serverUserId && (
             <ContextMenu.Item onClick={handleCopyId}>
               <div className="flex items-center gap-2">
-                <PiCopyFill size={14} /> Copy ID
+                <PiCopyFill size={14} /> {t("Copy ID")}
               </div>
             </ContextMenu.Item>
           )}
@@ -150,7 +152,7 @@ export function UserContextMenu({
             <>
               <ContextMenu.Separator />
               <ContextMenu.Item onClick={onPopoutVideo}>
-                Pop out video
+                {t("Pop out video")}
               </ContextMenu.Item>
             </>
           )}
@@ -220,7 +222,7 @@ export function UserContextMenu({
         {onOpenDm && can("send_direct_messages") && (
           <ContextMenu.Item onClick={onOpenDm}>
             <div className="flex items-center gap-2">
-              <PiChatTeardropTextFill size={14} /> Message
+              <PiChatTeardropTextFill size={14} /> {t("Message")}
             </div>
           </ContextMenu.Item>
         )}
@@ -233,12 +235,12 @@ export function UserContextMenu({
         )}
         <ContextMenu.Item onClick={handleMention}>
           <div className="flex items-center gap-2">
-            <PiAtBold size={14} /> Mention
+            <PiAtBold size={14} /> {t("Mention")}
           </div>
         </ContextMenu.Item>
         <ContextMenu.Item onClick={handleCopyId}>
           <div className="flex items-center gap-2">
-            <PiCopyFill size={14} /> Copy ID
+            <PiCopyFill size={14} /> {t("Copy ID")}
           </div>
         </ContextMenu.Item>
         {/* Above the volume slider and well above the moderator section, which
@@ -254,7 +256,7 @@ export function UserContextMenu({
             onClick={onToggleBlock}
           >
             <div className="flex items-center gap-2">
-              <PiProhibitFill size={14} /> {isBlocked ? "Unblock" : "Block"}
+              <PiProhibitFill size={14} /> {isBlocked ? t("Unblock") : t("Block")}
             </div>
           </ContextMenu.Item>
         )}
@@ -265,14 +267,14 @@ export function UserContextMenu({
         {onReport && has("report_messages") && (
           <ContextMenu.Item className="text-gryt-danger" onClick={onReport}>
             <div className="flex items-center gap-2">
-              <PiFlagFill size={14} /> Report
+              <PiFlagFill size={14} /> {t("Report")}
             </div>
           </ContextMenu.Item>
         )}
         <ContextMenu.Separator />
         <div className="flex flex-col gap-2 px-2 py-1" onPointerDown={(e) => e.stopPropagation()}>
           <div className="flex items-center justify-between">
-            <span className="text-xs text-gryt-muted">Volume</span>
+            <span className="text-xs text-gryt-muted">{t("Volume")}</span>
             <span className="text-xs font-medium" style={{ fontVariantNumeric: "tabular-nums" }}>
               {volume}%
             </span>
@@ -289,7 +291,7 @@ export function UserContextMenu({
           <>
             <ContextMenu.Separator />
             <ContextMenu.Item onClick={() => resetUserVolume(serverUserId)}>
-              Reset volume
+              {t("Reset volume")}
             </ContextMenu.Item>
           </>
         )}
@@ -297,7 +299,7 @@ export function UserContextMenu({
           <>
             <ContextMenu.Separator />
             <ContextMenu.Item onClick={onPopoutVideo}>
-              Pop out video
+              {t("Pop out video")}
             </ContextMenu.Item>
           </>
         )}
@@ -305,7 +307,7 @@ export function UserContextMenu({
           <>
             <ContextMenu.Separator />
             <ContextMenu.Item className="text-gryt-danger" onClick={onDisconnectFromVoice}>
-              Disconnect from voice
+              {t("Disconnect from voice")}
             </ContextMenu.Item>
           </>
         )}
@@ -316,13 +318,13 @@ export function UserContextMenu({
 
             {canMute && onServerMute && (
               <ContextMenu.Item onClick={() => onServerMute(!isServerMuted)}>
-                {isServerMuted ? "Remove server mute" : "Server mute"}
+                {isServerMuted ? t("Remove server mute") : t("Server mute")}
               </ContextMenu.Item>
             )}
 
             {canDeafen && onServerDeafen && (
               <ContextMenu.Item onClick={() => onServerDeafen(!isServerDeafened)}>
-                {isServerDeafened ? "Remove server deafen" : "Server deafen"}
+                {isServerDeafened ? t("Remove server deafen") : t("Server deafen")}
               </ContextMenu.Item>
             )}
 
@@ -336,7 +338,7 @@ export function UserContextMenu({
                 roles at once is what the Members tab in settings is for. */}
             {canAssignRoles && onToggleRole && assignableRoles.length > 0 && (
               <ContextMenu.SubmenuRoot>
-                <ContextMenu.SubmenuTrigger>Roles</ContextMenu.SubmenuTrigger>
+                <ContextMenu.SubmenuTrigger>{t("Roles")}</ContextMenu.SubmenuTrigger>
                 <ContextMenu.Portal>
                   <ContextMenu.Positioner>
                     <ContextMenu.Popup>
@@ -368,13 +370,13 @@ export function UserContextMenu({
 
             {canKick && onKick && (
               <ContextMenu.Item className="text-gryt-danger" onClick={onKick}>
-                Kick from server
+                {t("Kick from server")}
               </ContextMenu.Item>
             )}
 
             {canBan && onBan && (
               <ContextMenu.Item className="text-gryt-danger" onClick={onBan}>
-                Ban from server
+                {t("Ban from server")}
               </ContextMenu.Item>
             )}
           </>

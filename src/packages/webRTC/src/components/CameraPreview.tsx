@@ -1,3 +1,4 @@
+import { useTranslation } from "react-i18next";
 import { Button, Popover } from "@gryt/ui";
 import { type CameraQuality, QUALITY_CONSTRAINTS } from "@gryt/voice";
 import { useEffect, useRef, useState } from "react";
@@ -48,6 +49,7 @@ function friendlyPreviewError(errorName: string): string {
 
 /** The popover above the camera button: you see yourself before anyone else does. Mounted only while open. */
 export function CameraPreview({ onStart }: { onStart: () => void }) {
+  const { t } = useTranslation();
   const {
     cameraID, setCameraID, cameraQuality, setCameraQuality, cameraFps, setCameraFps,
     cameraMirrored, setCameraMirrored, cameraFlipped,
@@ -98,7 +100,7 @@ export function CameraPreview({ onStart }: { onStart: () => void }) {
 
   return (
     <>
-      <div className="px-1 pt-1 pb-2.5 text-[15px] font-extrabold">Turn your camera on</div>
+      <div className="px-1 pt-1 pb-2.5 text-[15px] font-extrabold">{t("Turn your camera on")}</div>
       <div className="relative overflow-hidden rounded-xl bg-black" style={{ height: 198 }}>
         <video
           ref={videoRef}
@@ -110,18 +112,18 @@ export function CameraPreview({ onStart }: { onStart: () => void }) {
         />
         {!stream && (
           <div className="absolute inset-0 flex flex-col items-center justify-center gap-2 text-sm text-gryt-muted">
-            {error ?? "Starting camera…"}
+            {error ?? t("Starting camera…")}
             {error && (
               <Button tone="neutral" size="xsmall" onClick={() => setRetry((n) => n + 1)}>
                 <PiArrowsClockwiseFill size={14} />
-                Retry
+                {t("Retry")}
               </Button>
             )}
           </div>
         )}
       </div>
       <div className="flex flex-col gap-1.5 px-1 py-3">
-        <FieldRow label="Camera">
+        <FieldRow label={t("Camera")}>
           <CameraSelect value={deviceId} onChange={setDeviceId} devices={devices} />
         </FieldRow>
         <QualityFields
@@ -131,13 +133,13 @@ export function CameraPreview({ onStart }: { onStart: () => void }) {
           track={stream?.getVideoTracks()[0] ?? null}
           deviceId={deviceId}
         />
-        <SwitchRow label="Keep my face centered" checked={faceFramingEnabled} onCheckedChange={setFaceFramingEnabled} />
-        <SwitchRow label="Mirror my own view" checked={cameraMirrored} onCheckedChange={setCameraMirrored} />
-        <SwitchRow label="Show this preview first" checked={cameraPreviewFirst} onCheckedChange={setCameraPreviewFirst} />
+        <SwitchRow label={t("Keep my face centered")} checked={faceFramingEnabled} onCheckedChange={setFaceFramingEnabled} />
+        <SwitchRow label={t("Mirror my own view")} checked={cameraMirrored} onCheckedChange={setCameraMirrored} />
+        <SwitchRow label={t("Show this preview first")} checked={cameraPreviewFirst} onCheckedChange={setCameraPreviewFirst} />
       </div>
       <div className="flex justify-end gap-2">
-        <Popover.Close render={<Button tone="ghost" size="small" />}>Cancel</Popover.Close>
-        <Popover.Close render={<Button size="small" disabled={!stream} />} onClick={start}>Turn camera on</Popover.Close>
+        <Popover.Close render={<Button tone="ghost" size="small" />}>{t("Cancel")}</Popover.Close>
+        <Popover.Close render={<Button size="small" disabled={!stream} />} onClick={start}>{t("Turn camera on")}</Popover.Close>
       </div>
     </>
   );

@@ -1,3 +1,4 @@
+import { useTranslation } from "react-i18next";
 import { CallControlButton, type CallControlButtonProps, IconButton, Menu, Switch, Tooltip } from "@gryt/ui";
 import { useScreenShare } from "@gryt/voice";
 import { type CSSProperties, useCallback, useReducer, useState } from "react";
@@ -84,6 +85,7 @@ function ChoiceSubmenu({ label, shown, value, options, onPick }: {
 
 /** One shared window in the menu: its number, name, resolution, frame rate, sound and ✕. */
 function ShareRowItem({ row, num }: { row: ShareRow; num: number }) {
+  const { t } = useTranslation();
   const [, rerender] = useReducer((x: number) => x + 1, 0);
   const sound = !!row.audio?.enabled;
   return (
@@ -97,14 +99,14 @@ function ShareRowItem({ row, num }: { row: ShareRow; num: number }) {
       {row.setQuality && (
         <>
           <ChoiceSubmenu
-            label={`Resolution for ${row.name}`}
+            label={t("Resolution for {{name}}", { name: row.name })}
             shown={shareSizeName(row.quality)}
             value={row.quality}
             options={shareSizeOptions(row.quality)}
             onPick={(q) => row.setQuality?.(q, row.fps)}
           />
           <ChoiceSubmenu
-            label={`Frame rate for ${row.name}`}
+            label={t("Frame rate for {{name}}", { name: row.name })}
             shown={`${row.fps} fps`}
             value={String(row.fps)}
             options={shareRateOptions(row.fps)}
@@ -117,7 +119,7 @@ function ShareRowItem({ row, num }: { row: ShareRow; num: number }) {
         : <PiSpeakerSlashFill size={14} className="flex-none" color="var(--gryt-muted)" aria-hidden />}
       <span title={soundTitle(row)} className="flex flex-none">
         <Switch
-          aria-label={`Sound from ${row.name}`}
+          aria-label={t("Sound from {{name}}", { name: row.name })}
           checked={sound}
           disabled={!row.audio && !row.addSound}
           onCheckedChange={(on) => {
@@ -131,7 +133,7 @@ function ShareRowItem({ row, num }: { row: ShareRow; num: number }) {
         />
       </span>
       {row.remove ? (
-        <IconButton tone="ghost" size="xsmall" aria-label={`Stop sharing ${row.name}`} className="text-gryt-danger" onClick={row.remove}>
+        <IconButton tone="ghost" size="xsmall" aria-label={t("Stop sharing {{name}}", { name: row.name })} className="text-gryt-danger" onClick={row.remove}>
           <PiX size={14} />
         </IconButton>
       ) : <span className="w-6 flex-none" />}
@@ -141,6 +143,7 @@ function ShareRowItem({ row, num }: { row: ShareRow; num: number }) {
 
 /** Off, it opens the picker. Live, it opens a menu, so a stray click can't end the share. */
 export function ScreenShareControl({ iconSize = 16, size, buttonStyle, idleClassName, allowed = true, side = "top", takesRailPress = false }: ScreenShareControlProps) {
+  const { t } = useTranslation();
   const {
     screenShareActive, nativeEncodedCodec, screenVideoStream, screenAudioStream,
     startScreenShare, stopScreenShare, addScreenWindow, extraWindows, removeScreenWindow,
@@ -156,7 +159,7 @@ export function ScreenShareControl({ iconSize = 16, size, buttonStyle, idleClass
     async (picks: SharePick[], mode: "start" | "add") => {
       const toastId = "screen-share-starting";
       setIsStarting(true);
-      toast.loading(mode === "add" ? "Adding…" : "Starting screen share…", { id: toastId });
+      toast.loading(mode === "add" ? t("Adding…") : t("Starting screen share…"), { id: toastId });
       try {
         let rest = picks;
         if (mode === "start") {
@@ -248,7 +251,7 @@ export function ScreenShareControl({ iconSize = 16, size, buttonStyle, idleClass
         <Menu.Root>
           <Menu.Trigger
             render={
-              <CallControlButton size={size} style={buttonStyle} state="live" aria-label="What you share" />
+              <CallControlButton size={size} style={buttonStyle} state="live" aria-label={t("What you share")} />
             }
           >
             <PiMonitorArrowUpFill size={iconSize} />
@@ -263,18 +266,18 @@ export function ScreenShareControl({ iconSize = 16, size, buttonStyle, idleClass
           </Menu.Trigger>
           <Menu.Portal>
             <Menu.Positioner side={side}>
-              <Menu.Popup aria-label="What you share" className="w-[400px] max-w-[calc(100vw-32px)]">
+              <Menu.Popup aria-label={t("What you share")} className="w-[400px] max-w-[calc(100vw-32px)]">
                 <Menu.Group>
-                  <Menu.GroupLabel>You&rsquo;re sharing</Menu.GroupLabel>
+                  <Menu.GroupLabel>{t("You’re sharing")}</Menu.GroupLabel>
                   {rows.map((row, i) => <ShareRowItem key={row.key || i} row={row} num={i + 1} />)}
                 </Menu.Group>
                 <Menu.Item className="text-gryt-accent-11" onClick={() => openPicker("add")}>
                   <PiPlus size={14} />
-                  Add a window
+                  {t("Add a window")}
                 </Menu.Item>
                 <Menu.Separator />
                 <Menu.Item className="text-gryt-danger" onClick={stopScreenShare}>
-                  Stop sharing
+                  {t("Stop sharing")}
                 </Menu.Item>
               </Menu.Popup>
             </Menu.Positioner>
@@ -282,14 +285,14 @@ export function ScreenShareControl({ iconSize = 16, size, buttonStyle, idleClass
         </Menu.Root>
       )}
       {!screenShareActive && isStarting && (
-        <Tooltip title="Starting screen share…">
-          <CallControlButton size={size} style={buttonStyle} className={idleClassName} state="idle" aria-label="Starting screen share" disabled>
+        <Tooltip title={t("Starting screen share…")}>
+          <CallControlButton size={size} style={buttonStyle} className={idleClassName} state="idle" aria-label={t("Starting screen share")} disabled>
             <PiMonitorArrowUpFill size={iconSize} />
           </CallControlButton>
         </Tooltip>
       )}
       {!screenShareActive && !isStarting && (
-        <CallControlButton size={size} style={buttonStyle} className={idleClassName} state="idle" aria-label="Share your screen" onClick={() => openPicker("start")}>
+        <CallControlButton size={size} style={buttonStyle} className={idleClassName} state="idle" aria-label={t("Share your screen")} onClick={() => openPicker("start")}>
           <PiMonitorArrowUpFill size={iconSize} />
         </CallControlButton>
       )}

@@ -1,3 +1,4 @@
+import { useTranslation } from "react-i18next";
 import { GUIDELINES_URL, TERMS_URL } from "@gryt/core";
 
 import { ConfirmDialog } from "@/socket/src/components/ConfirmDialog";
@@ -6,35 +7,35 @@ import { termsGate, useAskingToAgree } from "../lib/termsGate";
 
 /** Asked before the first message leaves this device. The phone app asks with the same words. */
 export function TermsPrompt() {
+  const { t } = useTranslation();
   const open = useAskingToAgree();
 
   return (
     <ConfirmDialog
       open={open}
-      title="Before you post"
+      title={t("Before you post")}
       description={
         /* Spans, because the description is a <p> and a second paragraph can't go inside one. */
         <>
           <span className="block">
-            Please agree to the{" "}
+            {t("Please agree to the")}{" "}
             <a className="gryt-link" href={TERMS_URL} target="_blank" rel="noopener noreferrer">
-              Terms of Use
+              {t("Terms of Use")}
             </a>{" "}
-            and the{" "}
+            {t("and the")}{" "}
             <a className="gryt-link" href={GUIDELINES_URL} target="_blank" rel="noopener noreferrer">
-              Community Guidelines
+              {t("Community Guidelines")}
             </a>
             .
           </span>
           <span className="mt-2 block">
-            Abusive content and abusive people aren&rsquo;t tolerated. You can report both, and
-            block anyone who bothers you.
+            {t("Abusive content and abusive people aren’t tolerated. You can report both, and block anyone who bothers you.")}
           </span>
         </>
       }
-      cancelLabel="Not now"
+      cancelLabel={t("Not now")}
       focusCancel
-      confirmLabel="Agree"
+      confirmLabel={t("Agree")}
       confirmTone="primary"
       onConfirm={termsGate.agree}
       onCancel={termsGate.decline}

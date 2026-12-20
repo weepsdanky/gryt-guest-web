@@ -142,6 +142,12 @@ export const SETTINGS_INDEX: SettingsIndexEntry[] = [
   { id: "support-gryt", title: "Support Gryt", description: "Ways to support the project.", destination: "support", section: "Support", panel: true, keywords: ["donate", "sponsor"] }
 ];
 
-export function searchSettings(query: string): SettingsIndexEntry[] {
-  return matchSettings(SETTINGS_INDEX, query);
+export function searchSettings(query: string, translate: (key: string) => string): SettingsIndexEntry[] {
+  if (!query.trim()) return [];
+  return matchSettings(SETTINGS_INDEX.map((entry) => ({
+    ...entry,
+    title: translate(entry.title),
+    section: translate(entry.section),
+    keywords: [entry.title, entry.section, ...(entry.keywords ?? [])],
+  })), query);
 }

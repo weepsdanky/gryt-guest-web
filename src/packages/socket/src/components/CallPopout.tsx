@@ -1,3 +1,4 @@
+import { useTranslation } from "react-i18next";
 import { type CSSProperties, type ReactNode, useState } from "react";
 import { createPortal } from "react-dom";
 
@@ -16,6 +17,7 @@ export function CallPopout({ callWindow, onReturn, children }: {
   onReturn: () => void;
   children: ReactNode;
 }) {
+  const { t } = useTranslation();
   const [hover, setHover] = useState(false);
   const [pinned, setPinned] = useState(false);
   const electron = getElectronAPI();
@@ -38,7 +40,7 @@ export function CallPopout({ callWindow, onReturn, children }: {
         {electron && (
           <button
             type="button"
-            aria-label={pinned ? "Stop keeping on top" : "Keep on top of other windows"}
+            aria-label={pinned ? t("Stop keeping on top") : t("Keep on top of other windows")}
             aria-pressed={pinned}
             className="flex h-[26px] w-[26px] cursor-pointer items-center justify-center rounded-full border-0"
             style={{ ...NO_DRAG, ...(pinned ? { background: "var(--gryt-accent-9)", color: "var(--gryt-neutral-1)" } : { background: "transparent", color: "var(--gryt-neutral-11)" }) }}
@@ -52,7 +54,7 @@ export function CallPopout({ callWindow, onReturn, children }: {
         )}
         <button
           type="button"
-          aria-label="Close, and put the call back in Gryt"
+          aria-label={t("Close, and put the call back in Gryt")}
           className="flex h-[26px] w-[26px] cursor-pointer items-center justify-center rounded-full border-0 bg-transparent text-gryt-muted hover:bg-gryt-neutral-5"
           style={NO_DRAG}
           onClick={onReturn}

@@ -1,3 +1,4 @@
+import { useTranslation } from "react-i18next";
 import {
   computeGridLayout,
   GRID_GAP,
@@ -143,11 +144,12 @@ export function TwoPersonLayoutPicker({
   onChange: (layout: VoiceTwoPersonLayout) => void;
   rule: VoiceTileLayout;
 }) {
+  const { t } = useTranslation();
   return (
     <div
       className="flex gap-3 flex-wrap"
       role="radiogroup"
-      aria-label="Two-person layout"
+      aria-label={t("Two-person layout")}
     >
       {OPTIONS.map((option) => {
         const selected = value === option.value;
@@ -175,9 +177,9 @@ export function TwoPersonLayoutPicker({
           >
             <TwoPersonSwatch layout={option.value} rule={rule} />
             <span className={`text-xs ${selected ? "font-bold" : "font-normal"}`}>
-              {option.label}
+              {t(option.label)}
             </span>
-            <span className="text-xs text-gryt-muted">{option.hint}</span>
+            <span className="text-xs text-gryt-muted">{t(option.hint)}</span>
           </button>
         );
       })}

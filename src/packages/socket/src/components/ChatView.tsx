@@ -1,3 +1,5 @@
+import type { TFunction } from "i18next";
+import { useTranslation } from "react-i18next";
 import { Menu, Tooltip } from "@gryt/ui";
 import { Fragment, memo, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
 import type { Socket } from "socket.io-client";
@@ -57,7 +59,7 @@ import { TypingIndicator } from "./TypingIndicator";
 /** Room for the 160ms fade in style.css to start late on a busy frame and still finish. */
 const MESSAGE_ENTER_MS = 600;
 
-function placeholderFor(s: {
+function placeholderFor(t: TFunction, s: {
   offlineLine: string | undefined;
   planLine: string | undefined;
   voiceTextHidden: boolean | undefined;
@@ -71,13 +73,13 @@ function placeholderFor(s: {
   if (s.offlineLine) return s.offlineLine;
   if (s.planLine) return s.planLine;
   /* A placeholder, so short. The notice in the body says why. */
-  if (s.voiceTextHidden) return "Can't chat here right now";
-  if (!s.mayRead) return "This channel is not readable with your role.";
-  if (!s.maySend) return READ_ONLY_LINE;
-  if (s.waitSeconds) return `Please wait ${s.waitSeconds} seconds...`;
-  if (!s.channelName) return "Chat with your friends!";
-  if (!s.dm) return `Message #${s.channelName}`;
-  return `Message ${s.channelName}${s.inClear ? " (not encrypted)" : ""}`;
+  if (s.voiceTextHidden) return t("Can't chat here right now");
+  if (!s.mayRead) return t("This channel is not readable with your role.");
+  if (!s.maySend) return t(READ_ONLY_LINE);
+  if (s.waitSeconds) return t("Please wait {{seconds}} seconds...", { seconds: s.waitSeconds });
+  if (!s.channelName) return t("Chat with your friends!");
+  if (!s.dm) return t("Message #{{channel}}", { channel: s.channelName });
+  return t(s.inClear ? "Message {{name}} (not encrypted)" : "Message {{name}}", { name: s.channelName });
 }
 
 /* The poster behind the header, with the words on frosted pills: 82% panel and a blur keeps 4.5:1 over pure white.
@@ -262,6 +264,7 @@ export const ChatView = memo(({
   /** Whether an open thread shares the pane with the conversation, or takes it. */
   threadBeside?: boolean;
 }) => {
+  const { t } = useTranslation();
   const { chatMediaVolume, setChatMediaVolume, blurProfanity, smileyConversion, disabledSmileys } = useSettings();
   const editorRef = useRef<ChatEditorHandle>(null);
   /* Its own handle: sharing the channel's would show a half-typed channel draft
@@ -417,7 +420,7 @@ export const ChatView = memo(({
   const deleteDescription =
     deleteReplyCount > 0
       ? `This deletes the message and the ${deleteReplyCount} ${deleteReplyCount === 1 ? "reply" : "replies"} in its thread. You can't undo it.`
-      : "This deletes the message for everyone. You can't undo it.";
+      : t("This deletes the message for everyone. You can't undo it.");
 
   const { typingUsers, emitTyping, emitStopTyping } = useTypingIndicator(
     socketConnection ?? null,
@@ -606,7 +609,7 @@ export const ChatView = memo(({
   const getSenderName = useCallback((msg: ChatMessage): string => {
     const fromList = memberList?.[msg.sender_server_id]?.nickname;
     if (fromList) return fromList;
-    return msg.sender_nickname || "Unknown User";
+    return msg.sender_nickname || t("Unknown User");
   }, [memberList]);
 
   /* Their app deciding it cannot encrypt to us. We only see our own half of the
@@ -692,13 +695,13 @@ export const ChatView = memo(({
     const extras: MentionMember[] = [];
     if (mayMentionEveryone) {
       extras.push(
-        { kind: "everyone", nickname: "everyone", serverUserId: "@everyone", hint: "Everyone who can read this channel" },
-        { kind: "here", nickname: "here", serverUserId: "@here", hint: "Everyone online right now" },
+        { kind: "everyone", nickname: "everyone", serverUserId: "@everyone", hint: t("Everyone who can read this channel") },
+        { kind: "here", nickname: "here", serverUserId: "@here", hint: t("Everyone online right now") },
       );
     }
     for (const r of roles) {
       if (!mayMentionEveryone && !r.mentionable) continue;
-      extras.push({ kind: "role", nickname: r.name, serverUserId: `role:${r.id}`, roleId: r.id, color: r.color, hint: "Role" });
+      extras.push({ kind: "role", nickname: r.name, serverUserId: `role:${r.id}`, roleId: r.id, color: r.color, hint: t("Role") });
     }
     return [...mentionMembers, ...extras];
   }, [conversationKind, knows, mayMentionEveryone, mentionMembers, roles]);
@@ -857,7 +860,7 @@ export const ChatView = memo(({
   /* A mute is the server's, not the channel's, so it covers the thread panel
      and every other conversation on the same host (GRYT-1400). */
   const textMute = useTextMute(serverHost);
-  const muteLine = textMute && (textMute.until ? `You’re muted on this server until ${muteLiftsAt(textMute.until)}.` : "You’re muted on this server.");
+  const muteLine = textMute && (textMute.until ? `You’re muted on this server until ${muteLiftsAt(textMute.until)}.` : t("You’re muted on this server."));
 
   // The channel's answer alone, so an allow here works for a role that cannot
   // post elsewhere (GRYT-1418). A mute is on top, and server-wide.
@@ -877,7 +880,7 @@ export const ChatView = memo(({
         replyingTo={threadReplyingTo}
         editingMessage={threadEditing}
         editorRef={threadEditorRef}
-        placeholder={mayPost ? "Reply to thread…" : READ_ONLY_LINE}
+        placeholder={mayPost ? t("Reply to thread…") : t(READ_ONLY_LINE)}
         disabled={!maySend}
         allowFiles={mayHere("attach_files")}
         maxFileSize={maxFileSize}
@@ -923,7 +926,7 @@ export const ChatView = memo(({
   }, [sealing?.kind, conversationKind, serverHost, conversationKey]);
   const sealedFrom = conversationKind === "dm" && serverHost && conversationKey ? encryptedSince(serverHost, conversationKey) : null;
 
-  const editorPlaceholder = placeholderFor({
+  const editorPlaceholder = placeholderFor(t, {
     offlineLine,
     planLine,
     voiceTextHidden: !canViewVoiceChannelText && isVoiceChannelTextChat,
@@ -954,7 +957,7 @@ export const ChatView = memo(({
         Box and Flex only render as div or span, so the roles go on the existing
         containers rather than restructuring into main/nav/aside.
       */}
-      <div className="grow overflow-hidden" role="main" aria-label="Conversation" data-gryt="chat-view" style={{ minWidth: 0,
+      <div className="grow overflow-hidden" role="main" aria-label={t("Conversation")} data-gryt="chat-view" style={{ minWidth: 0,
           background: "var(--gryt-neutral-3)",
           borderRadius: flush ? 0 : "var(--gryt-radius-xl)",
           position: "relative",
@@ -963,7 +966,7 @@ export const ChatView = memo(({
           <div className="chat-view-drop-overlay">
             <div className="chat-view-drop-overlay-content">
               <PiCloudArrowUpFill size={48} />
-              <span>Drop files here</span>
+              <span>{t("Drop files here")}</span>
             </div>
           </div>
         )}
@@ -998,8 +1001,8 @@ export const ChatView = memo(({
               </div>
               <div className={strip ? "chat-strip-pill flex shrink-0 items-center gap-1" : "flex shrink-0 items-center gap-1"} style={strip ? { ...PILL_STYLE, marginLeft: "auto" } : { marginLeft: "auto" }}>
                 {onSearch && (
-                  <Tooltip title={`Search (${SEARCH_SHORTCUT})`}>
-                    <button type="button" aria-label="Search" data-gryt="search-button" onClick={onSearch} className="flex cursor-pointer items-center rounded border-0 bg-transparent p-1 max-[360px]:hidden" style={{ color: "var(--gryt-neutral-11)" }}>
+                  <Tooltip title={t("Search ({{keys}})", { keys: SEARCH_SHORTCUT })}>
+                    <button type="button" aria-label={t("Search")} data-gryt="search-button" onClick={onSearch} className="flex cursor-pointer items-center rounded border-0 bg-transparent p-1 max-[360px]:hidden" style={{ color: "var(--gryt-neutral-11)" }}>
                       <PiMagnifyingGlassBold size={16} />
                     </button>
                   </Tooltip>
@@ -1009,9 +1012,9 @@ export const ChatView = memo(({
                 )}
                 {moreMenu && (
                   <Menu.Root>
-                    <Tooltip title="More">
+                    <Tooltip title={t("More")}>
                       <Menu.Trigger
-                        aria-label="More"
+                        aria-label={t("More")}
                         data-gryt="chat-more"
                         render={<button type="button" className="flex cursor-pointer items-center rounded border-0 bg-transparent p-1" style={{ color: "var(--gryt-neutral-11)" }} />}
                       >
@@ -1040,7 +1043,7 @@ export const ChatView = memo(({
               currentUserId={currentUserId}
               forumTags={forumTags ?? []}
               onOpenTopic={threads.openSummary}
-              readOnlyLine={mayPost ? undefined : READ_ONLY_LINE}
+              readOnlyLine={mayPost ? undefined : t(READ_ONLY_LINE)}
             />
           ) : (
           <>
@@ -1055,8 +1058,7 @@ export const ChatView = memo(({
           {showVoiceDisabled && (
             <div className="flex grow items-center justify-center">
               <span className="text-sm text-gryt-muted" style={{ textAlign: "center", padding: "16px", maxWidth: "300px" }}>
-                There&rsquo;s no text chat here right now. It&rsquo;s either switched off for this
-                channel, or you need to join the call first.
+                {t("There’s no text chat here right now. It’s either switched off for this channel, or you need to join the call first.")}
               </span>
             </div>
           )}
@@ -1089,7 +1091,7 @@ export const ChatView = memo(({
             >
               {isLoadingOlder && (
                 <div className="flex justify-center py-2">
-                  <span className="text-xs text-gryt-muted">Loading older messages...</span>
+                  <span className="text-xs text-gryt-muted">{t("Loading older messages...")}</span>
                 </div>
               )}
               {!isLoadingOlder && !hasOlderMessages && posterHere}
@@ -1124,14 +1126,14 @@ export const ChatView = memo(({
                     {encryptedHere && (
                       <div role="note" className="flex items-center gap-3 py-2 text-xs" style={{ color: "var(--gryt-neutral-10)" }}>
                         <span className="h-px flex-1" style={{ background: "var(--gryt-neutral-5)" }} />
-                        <span className="flex items-center gap-1.5"><PiShieldCheckFill size={11} aria-hidden /> Encrypted from here on</span>
+                        <span className="flex items-center gap-1.5"><PiShieldCheckFill size={11} aria-hidden /> {t("Encrypted from here on")}</span>
                         <span className="h-px flex-1" style={{ background: "var(--gryt-neutral-5)" }} />
                       </div>
                     )}
                     {discordEnds && (
                       <div role="note" className="flex items-center gap-3 py-2 text-xs" style={{ color: "var(--gryt-neutral-10)" }}>
                         <span className="h-px flex-1" style={{ background: "var(--gryt-neutral-5)" }} />
-                        <span className="flex items-center gap-1.5"><PiArchiveFill size={11} aria-hidden /> Discord history ends here</span>
+                        <span className="flex items-center gap-1.5"><PiArchiveFill size={11} aria-hidden /> {t("Discord history ends here")}</span>
                         <span className="h-px flex-1" style={{ background: "var(--gryt-neutral-5)" }} />
                       </div>
                     )}
@@ -1179,7 +1181,7 @@ export const ChatView = memo(({
                 })}
               {historyWindow?.loadingNewer && (
                 <div className="flex justify-center py-2">
-                  <span className="text-xs text-gryt-muted">Loading newer messages...</span>
+                  <span className="text-xs text-gryt-muted">{t("Loading newer messages...")}</span>
                 </div>
               )}
             </div>
@@ -1197,11 +1199,11 @@ export const ChatView = memo(({
               >
                 {newBelow > 0 && (
                   <>
-                    <span style={{ color: "var(--gryt-accent-11)", fontWeight: 600 }}>{newBelow > 99 ? "99+" : newBelow} new</span>
+                    <span style={{ color: "var(--gryt-accent-11)", fontWeight: 600 }}>{newBelow > 99 ? "99+" : newBelow} {t("new")}</span>
                     <span aria-hidden="true" style={{ color: "var(--gryt-neutral-9)" }}>·</span>
                   </>
                 )}
-                Jump to present
+                {t("Jump to present")}
                 <PiArrowDownBold aria-hidden="true" size={12} />
               </button>
             </div>
@@ -1230,7 +1232,7 @@ export const ChatView = memo(({
               style={{ borderRadius: "var(--gryt-radius-md)", border: "1px dashed var(--gryt-neutral-6)", background: "var(--gryt-neutral-3)", color: "var(--gryt-neutral-11)" }}
             >
               <PiRobotFill size={22} style={{ color: "var(--gryt-neutral-9)", flexShrink: 0 }} />
-              <span>This is an automated channel &mdash; messages come from bots and the system. You can read here, but not post.</span>
+              <span>{t("This is an automated channel — messages come from bots and the system. You can read here, but not post.")}</span>
             </div>
           ) : (
           <>
@@ -1304,9 +1306,9 @@ export const ChatView = memo(({
       <ConfirmDialog
         open={!!pendingDeleteMessage}
         onOpenChange={(open) => { if (!open) setPendingDeleteMessage(null); }}
-        title="Delete message?"
+        title={t("Delete message?")}
         description={deleteDescription}
-        confirmLabel="Delete"
+        confirmLabel={t("Delete")}
         onConfirm={confirmDelete}
       />
       <ConfirmDialog
@@ -1316,7 +1318,7 @@ export const ChatView = memo(({
         description={massSend?.here
           ? "@here pings everyone who's online and can read this channel. Each of them gets a notification."
           : `@everyone pings everyone who can read this channel, and ${massReach.online} of them are online right now. Each of them gets a notification.`}
-        confirmLabel="Send and notify"
+        confirmLabel={t("Send and notify")}
         confirmTone="primary"
         onConfirm={() => { massSend?.send(); setMassSend(null); }}
       />

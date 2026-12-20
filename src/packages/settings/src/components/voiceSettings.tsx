@@ -1,3 +1,4 @@
+import { useTranslation } from "react-i18next";
 import { Divider } from "@gryt/ui";
 import { useState } from "react";
 
@@ -11,6 +12,7 @@ import { TileLayoutPicker } from "./tileLayoutPicker";
 import { TwoPersonLayoutPicker } from "./twoPersonLayoutPicker";
 
 export function VoiceSettings() {
+  const { t } = useTranslation();
   const {
     eSportsModeEnabled,
     setESportsModeEnabled,
@@ -57,16 +59,16 @@ export function VoiceSettings() {
   return (
     <SettingsContainer>
       <h2>
-        Voice
+        {t("Voice")}
       </h2>
 
       <ToggleSetting
         title="eSports mode"
-        description="Lowest possible latency. Disables all audio processing, enables push-to-talk, caps bitrate at 128kbps (studio quality), and optimizes Opus packetization (10ms frames)."
+        description={t("Lowest possible latency. Disables all audio processing, enables push-to-talk, caps bitrate at 128kbps (studio quality), and optimizes Opus packetization (10ms frames).")}
         checked={eSportsModeEnabled}
         onCheckedChange={setESportsModeEnabled}
         statusText={eSportsModeEnabled
-          ? "Active — RNNoise off, noise gate bypassed, PTT enabled, 128kbps cap, ptime=10ms"
+          ? t("Active — RNNoise off, noise gate bypassed, PTT enabled, 128kbps cap, ptime=10ms")
           : undefined
         }
       />
@@ -75,7 +77,7 @@ export function VoiceSettings() {
 
       <SliderSetting
         title={`AFK timeout: ${afkTimeoutMinutes} minutes`}
-        description="You are marked AFK after this many minutes of silence, and only while you are connected to voice."
+        description={t("You are marked AFK after this many minutes of silence, and only while you are connected to voice.")}
         value={afkTimeoutMinutes}
         onChange={setAfkTimeoutMinutes}
         min={1}
@@ -87,7 +89,7 @@ export function VoiceSettings() {
       <div className="flex flex-col gap-4">
         <SoundSettings
           label="Connect sound"
-          description="When you or someone else joins your voice channel"
+          description={t("When you or someone else joins your voice channel")}
           enabled={connectSoundEnabled}
           onEnabledChange={setConnectSoundEnabled}
           volume={connectSoundVolume}
@@ -101,7 +103,7 @@ export function VoiceSettings() {
         />
         <SoundSettings
           label="Disconnect sound"
-          description="When you or someone else leaves your voice channel"
+          description={t("When you or someone else leaves your voice channel")}
           enabled={disconnectSoundEnabled}
           onEnabledChange={setDisconnectSoundEnabled}
           volume={disconnectSoundVolume}
@@ -124,7 +126,7 @@ export function VoiceSettings() {
       />
       <SettingGroup
         title="Tile layout"
-        description="How the voice view arranges tiles. Fill the view uses all the space and gives screens and cameras the most room. The other two are even grids measured against Google Meet."
+        description={t("How the voice view arranges tiles. Fill the view uses all the space and gives screens and cameras the most room. The other two are even grids measured against Google Meet.")}
       >
         <TileLayoutPicker value={voiceTileLayout} onChange={setVoiceTileLayout} />
 
@@ -135,7 +137,7 @@ export function VoiceSettings() {
       {voiceTileLayout !== "bento" && (
         <SettingGroup
           title="Two people"
-          description="With exactly two of you in a channel and nobody sharing a screen. One large and one small is what a video call usually does; same size is better when you are both doing something rather than talking to each other."
+          description={t("With exactly two of you in a channel and nobody sharing a screen. One large and one small is what a video call usually does; same size is better when you are both doing something rather than talking to each other.")}
         >
           <TwoPersonLayoutPicker
             value={voiceTwoPersonLayout}

@@ -1,3 +1,5 @@
+import { useTranslation } from "react-i18next";
+import { LanguagePicker } from "../../../../i18n/LanguagePicker";
 import { Dialog, IconButton, TextField } from "@gryt/ui";
 import { AnimatePresence, motion } from "motion/react";
 import type { ReactNode } from "react";
@@ -229,6 +231,7 @@ const PINNED_DESTINATIONS = DESTINATIONS.filter((d) => d.pinBottom);
 const DEFAULT_DESTINATION = "profile";
 
 export function Settings() {
+  const { t } = useTranslation();
   const {
     setLoopbackEnabled,
     setShowSettings,
@@ -248,7 +251,7 @@ export function Settings() {
   const pendingScroll = useRef<string | null>(null);
   const contentRef = useRef<HTMLDivElement>(null);
 
-  const results = useMemo(() => searchSettings(query), [query]);
+  const results = useMemo(() => searchSettings(query, (key) => t(key)), [query, t]);
   const searching = query.trim().length > 0;
 
   const railFits = useRoomForSettingsRail(USER_SETTINGS_CHROME);
@@ -277,8 +280,9 @@ export function Settings() {
   const where = useMemo(() => {
     const destination = DESTINATIONS.find((d) => d.value === active);
     const page = destination?.pages?.find((p) => p.value === activePage);
-    return page && page.label !== destination?.label ? `${destination?.label} › ${page.label}` : destination?.label;
-  }, [active, activePage]);
+    const title = t(destination?.label ?? "");
+    return page && page.label !== destination?.label ? `${title} › ${t(page.label)}` : title;
+  }, [active, activePage, t]);
 
   const changeDestination = useCallback(
     (value: string, keepMenu = false) => {
@@ -442,14 +446,15 @@ export function Settings() {
         <div className="flex flex-col gap-4 h-full">
           <div className="flex items-center gap-2">
             {drawer && (
-              <IconButton aria-label="Settings pages" aria-expanded={menuOpen} onClick={() => setMenuOpen(true)}>
+              <IconButton aria-label={t("Settings pages")} aria-expanded={menuOpen} onClick={() => setMenuOpen(true)}>
                 <PiList size={18} />
               </IconButton>
             )}
             <div className="flex flex-col min-w-0">
-              <Dialog.Title>Settings</Dialog.Title>
+              <Dialog.Title>{t("Settings")}</Dialog.Title>
               {drawer && <span className="text-xs text-gryt-muted truncate">{where}</span>}
             </div>
+            <LanguagePicker />
           </div>
 
           {showSettings && (
@@ -458,7 +463,7 @@ export function Settings() {
                 <div aria-hidden onClick={() => setMenuOpen(false)} className="gryt-settings-scrim" />
               )}
               <nav
-                aria-label="Settings pages"
+                aria-label={t("Settings pages")}
                 inert={drawer && !menuOpen}
                 className={drawer ? "gryt-settings-drawer" : undefined}
                 data-open={drawer ? menuOpen : undefined}
@@ -472,10 +477,10 @@ export function Settings() {
                 }}>
                 {drawer && (
                   <div className="flex items-center gap-2">
-                    <IconButton tone="primary" aria-label="Close menu" onClick={() => setMenuOpen(false)} style={{ background: "var(--gryt-accent-a3)" }}>
+                    <IconButton tone="primary" aria-label={t("Close menu")} onClick={() => setMenuOpen(false)} style={{ background: "var(--gryt-accent-a3)" }}>
                       <PiList size={18} />
                     </IconButton>
-                    <span className="text-lg font-bold">Settings</span>
+                    <span className="text-lg font-bold">{t("Settings")}</span>
                   </div>
                 )}
                 {/* The library's TextField has no slot API — it is a field,
@@ -489,7 +494,7 @@ export function Settings() {
                   />
                   <TextField
                     className="px-10"
-                    placeholder="Search settings"
+                    placeholder={t("Search settings")}
                     value={query}
                     onChange={(e) => setQuery(e.currentTarget.value)}
                     onKeyDown={(e) => {
@@ -506,7 +511,7 @@ export function Settings() {
                   />
                   {query && (
                     <IconButton
-                      aria-label="Clear search"
+                      aria-label={t("Clear search")}
                       className="absolute top-1/2 right-2 -translate-y-1/2"
                       size="small"
                       onClick={() => {
@@ -531,7 +536,7 @@ export function Settings() {
                               className="text-xs font-bold text-gryt-muted"
                               style={{ padding: "0 12px", marginTop: i ? 12 : 0 }}
                             >
-                              {section}
+                              {t(section)}
                             </span>
                           )}
                           {/* A category holding the page you are on is marked
@@ -547,7 +552,7 @@ export function Settings() {
                             aria-expanded={pages?.length ? value === active : undefined}
                           >
                             <Icon size={16} />
-                            {label}
+                            {t(label)}
                           </button>
 
                           {/* Only the category you are in opens. All ten at
@@ -571,7 +576,7 @@ export function Settings() {
                                     data-active={page.value === activePage}
                                     aria-current={page.value === activePage ? "page" : undefined}
                                   >
-                                    {page.label}
+                                    {t(page.label)}
                                   </button>
                                 ))}
                               </motion.div>
@@ -592,7 +597,7 @@ export function Settings() {
                       data-active={value === active}
                     >
                       <Icon size={16} />
-                      {label}
+                      {t(label)}
                     </button>
                   ))}
                 </div>
@@ -731,11 +736,11 @@ function SearchResults({
   onPick: (entry: SettingsIndexEntry) => void;
   picked: string | null;
 }) {
+  const { t } = useTranslation();
   if (results.length === 0) {
     return (
       <span className="text-gryt-muted" style={{ padding: "8px 10px", display: "block" }}>
-        Nothing matches. Try the name of the control, or a word from its
-        description.
+        {t("Nothing matches. Try the name of the control, or a word from its description.")}
       </span>
     );
   }

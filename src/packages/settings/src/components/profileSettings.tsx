@@ -1,3 +1,4 @@
+import { useTranslation } from "react-i18next";
 import { Avatar, Button, IconButton, Select, Tabs, TextField, Tooltip } from "@gryt/ui";
 import { AvatarChoiceDialog, OwlDesignerDialog } from "@gryt/ui";
 import { useCallback,useEffect, useRef, useState } from "react";
@@ -186,6 +187,7 @@ function ProfileEditor({
   serverLabel,
   scopedToServer,
 }: ProfileEditorProps) {
+  const { t } = useTranslation();
   const [draft, setDraft] = useState(nickname);
   const [showRemoveConfirm, setShowRemoveConfirm] = useState(false);
 
@@ -218,7 +220,7 @@ function ProfileEditor({
           type="button"
           disabled={uploading || removing}
           onClick={onPickAvatar}
-          aria-label="Change avatar"
+          aria-label={t("Change avatar")}
           title={bestSize(AVATAR_SHAPE)}
           style={{
             all: "unset",
@@ -249,7 +251,7 @@ function ProfileEditor({
           </div>
         </button>
         <span className="text-xs">
-          {avatarHint(uploading, removing)}
+          {t(avatarHint(uploading, removing))}
         </span>
       </div>
 
@@ -259,14 +261,14 @@ function ProfileEditor({
             disabled={uploading || removing}
             onClick={() => setShowRemoveConfirm(true)}
           >
-            Remove avatar
+            {t("Remove avatar")}
           </Button>
           <ConfirmDialog
             open={showRemoveConfirm}
             onOpenChange={(open) => { if (!open) setShowRemoveConfirm(false); }}
-            title="Remove avatar?"
+            title={t("Remove avatar?")}
             description={`Your avatar will be removed${serverLabel ? ` from ${serverLabel}` : ""}. This action cannot be undone.`}
-            confirmLabel="Remove"
+            confirmLabel={t("Remove")}
             onConfirm={onRemoveAvatar}
           />
         </>
@@ -275,7 +277,7 @@ function ProfileEditor({
       <div className="flex items-center justify-center" style={{ width: "100%" }}>
         <div className="flex flex-col gap-2" style={{ maxWidth: 400, width: "100%" }}>
           <span className="font-medium text-sm">
-            Nickname
+            {t("Nickname")}
           </span>
           {/*
             On a server tab this is a statement of fact — the value comes from
@@ -288,11 +290,11 @@ function ProfileEditor({
           */}
           <span className="text-xs">
             {scopedToServer
-              ? `This is how other people on ${scopedToServer} see you.`
-              : "This is your main identity. It follows the first server in your sidebar, and servers you join get it. Use Sync to apply it to servers you're already on."}
+              ? t("This is how other people on {{server}} see you.", { server: scopedToServer })
+              : t("This is your main identity. It follows the first server in your sidebar, and servers you join get it. Use Sync to apply it to servers you're already on.")}
           </span>
           <TextField
-            placeholder="Enter a nickname"
+            placeholder={t("Enter a nickname")}
             maxLength={20}
             value={draft}
             onChange={(e) => setDraft(e.target.value)}
@@ -315,6 +317,7 @@ function ProfileEditor({
  * this is not. A server whose role refuses it simply does not show the line.
  */
 function ActivityField() {
+  const { t } = useTranslation();
   const { activity, setActivity } = useSettings();
   const [draft, setDraft] = useState(activity);
 
@@ -329,12 +332,12 @@ function ActivityField() {
 
   return (
     <div className="flex flex-col gap-1">
-      <span className="text-sm font-bold">What you are doing</span>
+      <span className="text-sm font-bold">{t("What you are doing")}</span>
       <span className="text-xs text-gryt-muted">
-        Shown under your name on every server you are on. Leave it empty for nothing.
+        {t("Shown under your name on every server you are on. Leave it empty for nothing.")}
       </span>
       <TextField
-        placeholder="What are you up to?"
+        placeholder={t("What are you up to?")}
         /* The server caps at 96 and truncates, so this says the same number
            earlier: a box that stops is clearer than one that loses the end. */
         maxLength={96}
@@ -368,6 +371,7 @@ function avatarHint(uploading: boolean, removing: boolean): string {
 }
 
 export function ProfileSettings() {
+  const { t } = useTranslation();
   const userId = useUserId();
   const { nickname, setNickname, avatarDataUrl, setAvatarDataUrl, setAvatarFile } =
     useSettings();
@@ -410,7 +414,7 @@ export function ProfileSettings() {
     const minAvatarMaxBytes = getAvatarMaxBytes(hosts);
 
     if (file.size > 25 * 1024 * 1024) {
-      toast.error("Avatar file too large (max 25MB).");
+      toast.error(t("Avatar file too large (max 25MB)."));
       return;
     }
 
@@ -420,13 +424,13 @@ export function ProfileSettings() {
     let localFile: File = file;
     if (isVideo) {
       if (hosts.length === 0) {
-        toast.error("A video avatar lives on a server, so connect to one first.");
+        toast.error(t("A video avatar lives on a server, so connect to one first."));
         return;
       }
       try {
         localFile = await posterOfVideo(file);
       } catch (err) {
-        toast.error(err instanceof Error ? err.message : "That video can't be played here");
+        toast.error(err instanceof Error ? err.message : t("That video can't be played here"));
         return;
       }
     }
@@ -462,8 +466,8 @@ export function ProfileSettings() {
       } else if (permitted.length === 0) {
         toast.error(
           hosts.length === 1
-            ? "This server does not let you upload a picture. Designing an owl still works."
-            : "None of these servers let you upload a picture. Designing an owl still works.",
+            ? t("This server does not let you upload a picture. Designing an owl still works.")
+            : t("None of these servers let you upload a picture. Designing an owl still works."),
         );
         return;
       }
@@ -475,7 +479,7 @@ export function ProfileSettings() {
     if (isVideo) {
       const takesVideo = hosts.filter((h) => serverDetailsList?.[h]?.server_info?.video_profiles === true);
       if (takesVideo.length === 0) {
-        toast.error(hosts.length === 1 ? "This server doesn't take video avatars. Pick a picture instead." : "None of these servers take video avatars. Pick a picture instead.");
+        toast.error(hosts.length === 1 ? t("This server doesn't take video avatars. Pick a picture instead.") : t("None of these servers take video avatars. Pick a picture instead."));
         return;
       }
       if (takesVideo.length < hosts.length) {
@@ -489,7 +493,7 @@ export function ProfileSettings() {
       if (hosts.length === 0) {
         await setAvatarFile(uploadFile);
         setStoredWorn(worn);
-        toast("Avatar saved. Your servers get it next time you connect.");
+        toast(t("Avatar saved. Your servers get it next time you connect."));
         return;
       }
 
@@ -542,16 +546,16 @@ export function ProfileSettings() {
       if (failed.length > 0) {
         console.warn("[Avatar] upload failed:", failed);
         if (hosts.length === 1) {
-          toast.error("Your avatar didn't upload. Try again in a moment.");
+          toast.error(t("Your avatar didn't upload. Try again in a moment."));
         } else {
           toast.error(`Your avatar didn't upload to ${failed.length} of your ${hosts.length} servers. Try again in a moment.`);
         }
       } else if (anySuccess && isVideo) {
-        toast("Your video is uploaded. It shows on your card once the server has converted it.");
+        toast(t("Your video is uploaded. It shows on your card once the server has converted it."));
       } else if (anySuccess && anyProcessing) {
-        toast("Your avatar has been uploaded. It's being processed by the server \u2014 once done, your avatar will be animated.");
+        toast(t("Your avatar has been uploaded. It's being processed by the server — once done, your avatar will be animated."));
       } else if (anySuccess) {
-        toast.success("Avatar updated");
+        toast.success(t("Avatar updated"));
       }
     } finally {
       setUploading(false);
@@ -566,7 +570,7 @@ export function ProfileSettings() {
       if (hosts.length === 0) {
         await setAvatarFile(null);
         setAvatarDataUrl(null);
-        toast("Avatar removed. Your servers catch up next time you connect.");
+        toast(t("Avatar removed. Your servers catch up next time you connect."));
         return;
       }
 
@@ -603,7 +607,7 @@ export function ProfileSettings() {
 
       if (!anySuccess) {
         console.warn("[Avatar] remove failed:", failed);
-        toast.error("Your avatar couldn't be removed. Try again in a moment.");
+        toast.error(t("Your avatar couldn't be removed. Try again in a moment."));
         return;
       }
 
@@ -615,7 +619,7 @@ export function ProfileSettings() {
       if (failed.length > 0) {
         toast.error(`Avatar removed, but ${failed.length} of your ${hosts.length} servers still show the old one.`);
       } else {
-        toast.success("Avatar removed");
+        toast.success(t("Avatar removed"));
       }
     } finally {
       setRemoving(false);
@@ -690,7 +694,7 @@ export function ProfileSettings() {
     const rest = targets.filter((h) => !takes.includes(h));
     if (takes.length) await processAndUpload(video, takes, null);
     if (rest.length) await processAndUpload(await posterOfVideo(video), rest, null);
-    if (!targets.length) toast("That server is the only one you're on, so there's nowhere to copy it to.");
+    if (!targets.length) toast(t("That server is the only one you're on, so there's nowhere to copy it to."));
   };
 
 /**
@@ -706,7 +710,7 @@ export function ProfileSettings() {
     const source = profile?.avatarUrl;
 
     if (!source) {
-      toast.error("Nothing to copy: this server has no avatar of its own yet.");
+      toast.error(t("Nothing to copy: this server has no avatar of its own yet."));
       return;
     }
 
@@ -728,7 +732,7 @@ export function ProfileSettings() {
       await processAndUpload(file, connectedHosts, worn);
     } catch (error) {
       toast.error(
-        `Could not copy that avatar: ${error instanceof Error ? error.message : "unknown error"}`,
+        `Could not copy that avatar: ${error instanceof Error ? error.message : t("unknown error")}`,
       );
     } finally {
       setSyncing(false);
@@ -836,7 +840,7 @@ export function ProfileSettings() {
         }
       }
     } catch {
-      toast.error("Sync failed");
+      toast.error(t("Sync failed"));
     } finally {
       setSyncing(false);
     }
@@ -853,7 +857,7 @@ export function ProfileSettings() {
   // One list, rendered two ways. Built here rather than inline so the tabs and
   // the select cannot drift apart on what a server is called.
   const serverTabs = [
-    { label: "All Servers", value: "all" },
+    { label: t("All Servers"), value: "all" },
     ...serverHosts.map((host) => ({
       label:
         serverDetailsList?.[host]?.server_info?.name ||
@@ -866,7 +870,7 @@ export function ProfileSettings() {
   return (
     <SettingsContainer>
       <h2 className="text-lg">
-        Profile
+        {t("Profile")}
       </h2>
 
       {serverHosts.length > 0 && (
@@ -880,12 +884,12 @@ export function ProfileSettings() {
             <Select
               value={selectedTab}
               onValueChange={(v) => setSelectedTab(String(v))}
-              placeholder="Which server"
+              placeholder={t("Which server")}
               options={serverTabs}
             />
           ) : (
             <Tabs value={selectedTab} onValueChange={(v) => setSelectedTab(String(v))}>
-              <Tabs.List aria-label="Which server">
+              <Tabs.List aria-label={t("Which server")}>
                 {serverTabs.map((tab) => (
                   <Tabs.Tab key={tab.value} value={tab.value}>
                     {tab.label}
@@ -911,7 +915,7 @@ export function ProfileSettings() {
             onSaveNickname={(name) => handleSaveNickname(name, serverHosts)}
             onPickAvatar={() => setChoosingFor(null)}
             onRemoveAvatar={() => handleRemoveAvatar(serverHosts)}
-            serverLabel={serverHosts.length > 0 ? "Changes apply to all servers" : undefined}
+            serverLabel={serverHosts.length > 0 ? t("Changes apply to all servers") : undefined}
           />
           {connectedHosts.length > 0 && (
             <div className="flex justify-center" style={{ paddingTop: 4 }}>
@@ -920,7 +924,7 @@ export function ProfileSettings() {
                 onClick={handleSyncToAll}
               >
                 <PiArrowsClockwiseFill size={16} style={syncing ? { animation: "spin 1s linear infinite" } : undefined} />
-                {syncing ? "Syncing..." : "Sync to all servers"}
+                {syncing ? t("Syncing...") : t("Sync to all servers")}
               </Button>
             </div>
           )}
@@ -967,10 +971,10 @@ export function ProfileSettings() {
                       size={16}
                       style={syncing ? { animation: "spin 1s linear infinite" } : undefined}
                     />
-                    {syncing ? "Copying..." : "Use this avatar everywhere"}
+                    {syncing ? t("Copying...") : t("Use this avatar everywhere")}
                   </Button>
                   <span className="text-xs text-gryt-muted">
-                    Your name on each server stays as it is.
+                    {t("Your name on each server stays as it is.")}
                   </span>
                 </div>
               )}
@@ -983,9 +987,9 @@ export function ProfileSettings() {
       <ActivityField />
       <div className="flex flex-col gap-4">
         <div className="flex flex-col gap-1">
-          <span className="text-base font-bold">What you&rsquo;re playing</span>
+          <span className="text-base font-bold">{t("What you’re playing")}</span>
           <span className="text-xs text-gryt-muted">
-            Two ways to show it: games that report it themselves, and programs you add by hand.
+            {t("Two ways to show it: games that report it themselves, and programs you add by hand.")}
           </span>
         </div>
         <RichPresenceSettings />
@@ -997,14 +1001,14 @@ export function ProfileSettings() {
           <span className="text-xs" style={{ fontFamily: "var(--code-font-family)", userSelect: "all" }}>
             {userId}
           </span>
-          <Tooltip title={copied ? "Copied!" : "Copy User ID"}>
+          <Tooltip title={copied ? t("Copied!") : t("Copy User ID")}>
             <IconButton tone="ghost" size="xsmall"
               style={{ flexShrink: 0 }}
               onClick={() => {
                 navigator.clipboard.writeText(userId).then(() => {
                   setCopied(true);
                   setTimeout(() => setCopied(false), 2000);
-                }, () => toast.error("Failed to copy"));
+                }, () => toast.error(t("Failed to copy")));
               }}
             >
               {copied ? <PiCheck size={12} /> : <PiCopyFill size={12} />}
@@ -1050,8 +1054,8 @@ export function ProfileSettings() {
           if (hosts.length > 0 && !hosts.some(mayUploadPicture)) {
             toast.error(
               hosts.length === 1
-                ? "This server does not let you upload a picture. Designing an owl still works."
-                : "None of your servers let you upload a picture. Designing an owl still works.",
+                ? t("This server does not let you upload a picture. Designing an owl still works.")
+                : t("None of your servers let you upload a picture. Designing an owl still works."),
             );
             return;
           }

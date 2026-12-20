@@ -74,7 +74,7 @@ assert.match(sheetButton, /<VoiceView\b/, "VoiceSheetButton must render VoiceVie
 // because it carried no label, and reported a working layout as broken.
 assert.match(
   sheetButton,
-  /aria-label="[^"]+"/,
+  /aria-label=\{t\("Open call controls"\)\}/,
   "the call button needs a label — an icon-only button with no name is invisible to a screen reader",
 );
 

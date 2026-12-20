@@ -9,7 +9,7 @@ export interface Searchable {
 }
 
 function words(text: string): string[] {
-  return text.toLowerCase().split(/[^a-z0-9]+/).filter(Boolean);
+  return text.toLowerCase().split(/[^a-z0-9\u3400-\u9fff]+/).filter(Boolean);
 }
 
 /** Levenshtein distance, giving up once it passes `max`. */

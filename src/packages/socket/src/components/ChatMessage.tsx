@@ -1,3 +1,5 @@
+import type { TFunction } from "i18next";
+import { useTranslation } from "react-i18next";
 import { Skeleton } from "@gryt/ui";
 
 import type { SealDecision } from "@/common";
@@ -15,9 +17,9 @@ function emptyLine(kind: "channel" | "dm" | undefined, sealed: boolean, automate
   return "There\u2019s nothing to catch up on. Start wherever you like.";
 }
 
-function historyLine(kind: "channel" | "dm" | undefined, serverName: string | undefined, automated: boolean | undefined): string {
-  if (kind === "dm") return `This conversation is on ${serverName || "this server"}. Messaging them on another server starts a separate one.`;
-  return automated ? "Only bots and the system write here." : "The first message begins the history.";
+function historyLine(t: TFunction, kind: "channel" | "dm" | undefined, serverName: string | undefined, automated: boolean | undefined): string {
+  if (kind === "dm") return t("This conversation is on {{server}}. Messaging them on another server starts a separate one.", { server: serverName || t("this server") });
+  return t(automated ? "Only bots and the system write here." : "The first message begins the history.");
 }
 
 export const MessageSkeleton = () => {
@@ -69,7 +71,9 @@ export const WelcomeMessage = ({
   /* Unknown reads as unencrypted, the same way the banner above this treats it:
      of the two ways to be wrong while the keys load, understating is free. */
   sealing?: SealDecision;
-}) => (
+}) => {
+  const { t } = useTranslation();
+  return (
   <div className="flex w-full max-w-xl flex-col px-6 py-12 sm:px-8">
     <div className="flex items-start gap-4 sm:items-center sm:gap-6">
       <div
@@ -92,17 +96,17 @@ export const WelcomeMessage = ({
         >
           {conversationKind === "dm" ? (
             <>
-              You and <EmojiText text={channelName || "them"} />.
+              {t("You and")} <EmojiText text={channelName || t("them")} />
             </>
           ) : (
             <>
               {channelType === "text" && "#"}
-              <EmojiText text={channelName || "channel"} /> is open.
+              <EmojiText text={channelName || t("channel")} /> {t("is open.")}
             </>
           )}
         </h2>
         <p className="mt-2 text-lg text-gryt-muted" style={{ maxWidth: "45ch", lineHeight: 1.5 }}>
-          {emptyLine(conversationKind, sealing?.kind === "seal", automated)}
+          {t(emptyLine(conversationKind, sealing?.kind === "seal", automated))}
         </p>
       </div>
     </div>
@@ -112,7 +116,8 @@ export const WelcomeMessage = ({
       className="mt-4 text-xs text-gryt-muted sm:ml-16"
       style={{ maxWidth: "45ch", fontFamily: "var(--code-font-family)" }}
     >
-      {historyLine(conversationKind, serverName, automated)}
+      {historyLine(t, conversationKind, serverName, automated)}
     </p>
   </div>
-);
+  );
+};

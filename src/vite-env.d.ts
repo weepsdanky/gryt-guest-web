@@ -6,6 +6,7 @@ declare global {
   interface Window {
     __GRYT_CONFIG__?: {
       GRYT_GUEST_WEB?: boolean;
+      GRYT_WEB_LANGUAGE?: "auto" | "zh-CN" | "en";
       GRYT_OIDC_ISSUER?: string;
       GRYT_OIDC_REALM?: string;
       GRYT_OIDC_CLIENT_ID?: string;

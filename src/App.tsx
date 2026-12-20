@@ -49,6 +49,7 @@ import { TrayVoiceState } from "./components/trayVoiceState";
 import { VaultUpgradePrompt } from "./components/vaultUpgradePrompt";
 import { VideoDebugOverlay } from "./components/videoDebugOverlay";
 import { Welcome } from "./components/welcome";
+import { guestWebEnabled } from "./lib/guestWeb";
 import { offerSharedLook } from "./lib/sharedLook";
 import { useCloudServerSync } from "./lib/useCloudServerSync";
 import { cloudWait } from "./packages/settings/src/cloudWait";
@@ -181,7 +182,8 @@ export function App() {
         <>
           <MainApp />
           <Settings />
-          <Welcome />
+          {/* Keep first-run guidance out of the way of a pending web invite. */}
+          {(!guestWebEnabled() || !pendingInvite) && <Welcome />}
           <LinkDeviceDialog />
           <SaveWordsDialog />
           <SignInApproval />

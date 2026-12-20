@@ -1,3 +1,5 @@
+import { useTranslation } from "react-i18next";
+import { LanguagePicker } from "../i18n/LanguagePicker";
 /* Hallmark · component: dialog · genre: modern-minimal · theme: @gryt/ui (design.md)
  * states carried by @gryt/ui Button, IconButton and Avatar; no new controls here. */
 import { Avatar, Button, Dialog, IconButton, MessageBubble, UnicodeEmoji } from "@gryt/ui";
@@ -12,6 +14,7 @@ import { PiX } from "../lib/icons";
  * first-run person learns the app's main idiom by being greeted in it.
  */
 export function Welcome() {
+  const { t } = useTranslation();
   const { hasSeenWelcome, settingsLoaded, completeWelcome } = useSettings();
 
   return (
@@ -33,7 +36,7 @@ export function Welcome() {
         <Dialog.Popup className="w-[27rem] max-w-[calc(100vw-2rem)]">
           <Dialog.Close
             className="absolute top-3 right-3"
-            render={<IconButton size="small" aria-label="Close" />}
+            render={<IconButton size="small" aria-label={t("Close")} />}
           >
             <PiX size={16} />
           </Dialog.Close>
@@ -44,13 +47,14 @@ export function Welcome() {
             <Avatar src="/logo.svg" alt="" fallback="G" />
             <span className="flex min-w-0 flex-col">
               <span className="text-sm font-semibold">Sivert</span>
-              <span className="text-xs text-gryt-muted">Maintains Gryt</span>
+              <span className="text-xs text-gryt-muted">{t("Maintains Gryt")}</span>
             </span>
+            <LanguagePicker />
           </div>
 
           {/* The heading is the sender, which tells you who is talking but not
               what this is. Screen readers get the missing half. */}
-          <Dialog.Title className="sr-only">Welcome to Gryt</Dialog.Title>
+          <Dialog.Title className="sr-only">{t("Welcome to Gryt")}</Dialog.Title>
 
           {/* Two overrides, both forced by the surroundings rather than taste:
               the bubble's own max-width assumes a wide conversation pane, and
@@ -60,20 +64,15 @@ export function Welcome() {
             {/* Description defaults to muted, which is right for a subtitle
                 under a title and wrong here — this is the whole message. */}
             <Dialog.Description className="text-gryt-text" render={<div />}>
-              <p>Hey there! <UnicodeEmoji emoji="👋" /> Welcome to Gryt!</p>
+              <p>{t("Hey there!")} <UnicodeEmoji emoji="👋" /> {t("Welcome to Gryt!")}</p>
               <p className="mt-2.5">
-                I&rsquo;m really glad you&rsquo;re here, and that you decided to
-                give it a go. It&rsquo;s all built by me, a senior product
-                engineer from Norway <UnicodeEmoji emoji="🇳🇴" />
+                {t("I’m really glad you’re here, and that you decided to give it a go. It’s all built by me, a senior product engineer from Norway")} <UnicodeEmoji emoji="🇳🇴" />
               </p>
               <p className="mt-2.5">
-                It&rsquo;s just me keeping it running, so some things are still
-                a bit rough around the edges. If something breaks, please tell
-                me. There&rsquo;s a Give feedback button in your profile menu.
+                {t("It’s just me keeping it running, so some things are still a bit rough around the edges. If something breaks, please tell me. There’s a Give feedback button in your profile menu.")}
               </p>
               <p className="mt-2.5">
-                If you&rsquo;re ready, I&rsquo;d be happy to show you around.
-                Enjoy Gryt! 😊
+                {t("If you’re ready, I’d be happy to show you around. Enjoy Gryt! 😊")}
               </p>
             </Dialog.Description>
           </MessageBubble>
@@ -86,10 +85,10 @@ export function Welcome() {
               startIcon={<LogoIcon size={18} />}
               onClick={() => completeWelcome({ startTour: true })}
             >
-              Get a tour
+              {t("Get a tour")}
             </Button>
             <Button tone="ghost" onClick={() => completeWelcome()}>
-              I&rsquo;ll look myself
+              {t("I’ll look myself")}
             </Button>
           </div>
 

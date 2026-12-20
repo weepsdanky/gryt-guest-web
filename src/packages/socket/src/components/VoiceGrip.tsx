@@ -1,3 +1,4 @@
+import { useTranslation } from "react-i18next";
 import { type RefObject, useRef, useState } from "react";
 
 import { draggedVoiceStop, nextVoiceStop, voiceDragWidth, voicePresets, type VoiceStop } from "../lib/voiceGrip";
@@ -30,6 +31,7 @@ function stopMarks(room: number): Array<{ stop: VoiceStop; x: number; label: str
 
 /** Sits in the gap after the voice view. Drag it anywhere; on release it lands on the nearest stop. */
 export function VoiceGrip({ containerRef, room, stop, onStop, onResizing }: VoiceGripProps) {
+  const { t } = useTranslation();
   // The room is taken once per drag: widening the call folds the member list, which widens the room under the pointer.
   const drag = useRef<{ startX: number; moved: boolean; room: number } | null>(null);
   const [target, setTarget] = useState<VoiceStop | null>(null);
@@ -72,8 +74,8 @@ export function VoiceGrip({ containerRef, room, stop, onStop, onResizing }: Voic
         <button
           type="button"
           data-gryt="voice-grip"
-          aria-label="Voice view size: drag, or use the arrow keys"
-          title="Drag to resize"
+          aria-label={t("Voice view size: drag, or use the arrow keys")}
+          title={t("Drag to resize")}
           onPointerDown={(e) => {
             if (e.button !== 0) return;
             e.currentTarget.setPointerCapture(e.pointerId);

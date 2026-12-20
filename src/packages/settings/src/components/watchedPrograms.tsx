@@ -1,3 +1,4 @@
+import { useTranslation } from "react-i18next";
 import { Button, Select, TextField } from "@gryt/ui";
 import { useEffect, useState } from "react";
 
@@ -10,6 +11,7 @@ import { HowItWorks } from "./howItWorks";
  * what is running and tells anybody only about this list (GRYT-931).
  */
 export function WatchedPrograms() {
+  const { t } = useTranslation();
   const { supported, watched, running, setWatched, listRunning, consentedAt, setConsent } =
     useWatchedPrograms();
 
@@ -32,14 +34,13 @@ export function WatchedPrograms() {
   if (!supported) {
     return (
       <div className="flex flex-col gap-1">
-        <span className="text-sm font-bold">Programs you add</span>
+        <span className="text-sm font-bold">{t("Programs you add")}</span>
         <span className="text-xs text-gryt-muted">
           {isMacAppStoreBuild() ? (
             <>The Mac App Store version can&rsquo;t see what other apps you have open.</>
           ) : (
             <>
-              Only the desktop app can see what you have open. In a browser
-              there&rsquo;s nothing to look at.
+              {t("Only the desktop app can see what you have open. In a browser there’s nothing to look at.")}
             </>
           )}
         </span>
@@ -72,7 +73,7 @@ export function WatchedPrograms() {
   if (!consentedAt) {
     return (
       <div className="flex flex-col gap-2">
-        <span className="text-sm font-bold">Programs you add</span>
+        <span className="text-sm font-bold">{t("Programs you add")}</span>
         <span className="text-xs text-gryt-muted">
           For games that don&rsquo;t report themselves, like CS2. Allow it, then add the game.
         </span>
@@ -98,7 +99,7 @@ export function WatchedPrograms() {
 
   return (
     <div className="flex flex-col gap-2">
-      <span className="text-sm font-bold">Programs you add</span>
+      <span className="text-sm font-bold">{t("Programs you add")}</span>
       <span className="text-xs text-gryt-muted">
         List a program and Gryt says its name under yours while it&rsquo;s
         running, instead of the line above. Nothing else you have open is

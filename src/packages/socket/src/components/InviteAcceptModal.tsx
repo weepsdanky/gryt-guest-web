@@ -1,3 +1,6 @@
+import { useTranslation } from "react-i18next";
+import { translateError } from "../../../../i18n";
+import { LanguagePicker } from "../../../../i18n/LanguagePicker";
 import { Alert, Avatar, Button, Dialog, IconButton, Spinner, TextField } from "@gryt/ui";
 import { useEffect, useState } from "react";
 
@@ -52,6 +55,7 @@ export function InviteAcceptModal({
   onDismiss,
   onGoToServer,
 }: InviteAcceptModalProps) {
+  const { t } = useTranslation();
   const host = invite?.host ?? "";
   const linkCode = invite?.code ?? "";
 
@@ -96,7 +100,7 @@ export function InviteAcceptModal({
   });
 
   const displayName = info?.name || host;
-  const message = MESSAGES[view.message];
+  const message = t(MESSAGES[view.message]);
 
   async function join() {
     if (joining) return;
@@ -131,16 +135,17 @@ export function InviteAcceptModal({
     >
       <Dialog.Portal>
         <Dialog.Backdrop />
-        <Dialog.Popup className="w-[26.25rem]">
+        <Dialog.Popup className="w-[26.25rem] max-w-[calc(100vw-2rem)]">
         <div className="flex flex-col gap-4">
-          <div className="flex items-center justify-between">
+          <div className="flex flex-wrap items-center justify-between gap-2">
             <div className="flex items-center gap-2">
               <PiEnvelopeFill size={16} />
-              <Dialog.Title>Server Invite</Dialog.Title>
+              <Dialog.Title>{t("Server Invite")}</Dialog.Title>
             </div>
+            <LanguagePicker />
             <Dialog.Close
               disabled={joining}
-              render={<IconButton tone="ghost" size="xsmall" aria-label="Close" />}
+              render={<IconButton tone="ghost" size="xsmall" aria-label={t("Close")} />}
             >
               <PiX size={16} />
             </Dialog.Close>
@@ -180,7 +185,7 @@ export function InviteAcceptModal({
                 <div className="flex items-center gap-1">
                   <PiUsersThreeFill size={14} style={{ color: "var(--gryt-neutral-9)" }} />
                   <span className="text-sm text-gryt-muted">
-                    {info.members} members
+                    {info.members} {t(info.members === "1" ? "member" : "members")}
                   </span>
                 </div>
               )}
@@ -188,7 +193,7 @@ export function InviteAcceptModal({
           )}
 
           {lookup.kind === "error" && !alreadyMember && (
-            <span className="text-sm text-gryt-muted text-center">{lookup.message}</span>
+            <span className="text-sm text-gryt-muted text-center">{translateError(lookup.message)}</span>
           )}
 
           {message && lookup.kind !== "loading" && (
@@ -199,14 +204,14 @@ export function InviteAcceptModal({
 
           {view.needsAccount && !alreadyMember && (
             <span className="text-sm text-center">
-              You need a Gryt account to join. Sign in and you&rsquo;ll come back to this invite.
+              {t("You need a Gryt account to join. Sign in and you’ll come back to this invite.")}
             </span>
           )}
 
           {view.showCodeField && !awaitingApproval && (
             <TextField
-              aria-label="Invite code"
-              placeholder="Paste invite code"
+              aria-label={t("Invite code")}
+              placeholder={t("Paste invite code")}
               disabled={joining}
               value={typedCode}
               onChange={(e) => setTypedCode(normalizeCode(e.target.value))}
@@ -215,8 +220,8 @@ export function InviteAcceptModal({
 
           {view.showNote && (
             <TextField
-              aria-label="Say who you are"
-              placeholder="Say who you are (optional)"
+              aria-label={t("Say who you are")}
+              placeholder={t("Say who you are (optional)")}
               maxLength={300}
               disabled={joining}
               value={note}
@@ -226,36 +231,35 @@ export function InviteAcceptModal({
 
           {awaitingApproval && (
             <Alert severity="info">
-              Asked. Somebody who runs this server has to let you in. It&rsquo;s in your server
-              list now, marked as waiting, and opens on its own once they do.
+              {t("Asked. Somebody who runs this server has to let you in. It’s in your server list now, marked as waiting, and opens on its own once they do.")}
             </Alert>
           )}
 
           {!alreadyMember && joinError && !view.needsAccount ? (
-            <Alert severity="error" role="alert"><span className="inline-flex items-start gap-2"><PiWarningFill size={16} />{joinError}</span></Alert>
+            <Alert severity="error" role="alert"><span className="inline-flex items-start gap-2"><PiWarningFill size={16} />{translateError(joinError)}</span></Alert>
           ) : null}
 
           <div className="flex flex-wrap justify-end gap-2">
             <Button tone="neutral" size="small" disabled={joining} onClick={dismiss}>
-              {alreadyMember || awaitingApproval ? "Close" : "Cancel"}
+              {alreadyMember || awaitingApproval ? t("Close") : t("Cancel")}
             </Button>
             {view.action.kind === "go-to-server" && (
-              <Button size="small" onClick={() => onGoToServer?.()}>Go to Server</Button>
+              <Button size="small" onClick={() => onGoToServer?.()}>{t("Go to Server")}</Button>
             )}
             {view.action.kind === "sign-in" && (
               <Button size="small" disabled={signingIn} onClick={onSignIn}>
                 <PiSignInFill size={16} />
-                {signingIn ? "Signing in…" : "Sign in to join"}
+                {signingIn ? t("Signing in…") : t("Sign in to join")}
               </Button>
             )}
             {view.action.kind === "join" && (
               <Button size="small" disabled={view.action.disabled || joining} onClick={() => void join()}>
                 {joining ? (
                   <>
-                    <Spinner size={20} /> Joining…
+                    <Spinner size={20} /> {t("Joining…")}
                   </>
                 ) : (
-                  view.action.label
+                  t(view.action.label)
                 )}
               </Button>
             )}

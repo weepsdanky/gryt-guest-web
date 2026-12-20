@@ -1,3 +1,4 @@
+import { useTranslation } from "react-i18next";
 import { Button, Dialog } from "@gryt/ui";
 
 import { useServerManagement, useSockets } from "@/socket";
@@ -7,6 +8,7 @@ import { useServerManagement, useSockets } from "@/socket";
  * leaving ends the membership, and an invite-only server may have no way back.
  */
 export function LeaveServer() {
+  const { t } = useTranslation();
   const { removeServer, showRemoveServer, setShowRemoveServer, servers } =
     useServerManagement();
   const { leaveServer } = useSockets();
@@ -42,33 +44,28 @@ export function LeaveServer() {
         <Dialog.Backdrop />
         <Dialog.Popup className="w-[28rem] max-w-[calc(100vw-2rem)]">
           <Dialog.Title>
-            {leaving ? "Leave" : "Remove"} <strong>{name}</strong>
+            {leaving ? t("Leave") : t("Remove")} <strong>{name}</strong>
           </Dialog.Title>
           <Dialog.Description className="mt-2">
             {leaving ? (
               <>
-                You stop being a member of {name}. Your messages stay and keep
-                your name on them, but your picture there is deleted, and if the
-                server is invite-only you will need a new invite to come back.
+                {t("You stop being a member of")} {name}{t(". Your messages stay and keep your name on them, but your picture there is deleted, and if the server is invite-only you will need a new invite to come back.")}
               </>
             ) : (
               <>
-                {name} goes from your sidebar. You are still a member, so you
-                keep your roles and anything you own there. You just will not be
-                connected: nobody sees you online, and changing your picture
-                will not change it there.
+                {name} {t("goes from your sidebar. You are still a member, so you keep your roles and anything you own there. You just will not be connected: nobody sees you online, and changing your picture will not change it there.")}
               </>
             )}
           </Dialog.Description>
 
           <Dialog.Footer className="flex-wrap">
             <Button tone="ghost" onClick={close}>
-              Cancel
+              {t("Cancel")}
             </Button>
             {/* Danger for leaving only. Removing is reversible by adding the
                 server back, and painting it red says otherwise. */}
             <Button tone={leaving ? "danger" : "primary"} onClick={confirm}>
-              {leaving ? "Leave server" : "Remove from sidebar"}
+              {leaving ? t("Leave server") : t("Remove from sidebar")}
             </Button>
           </Dialog.Footer>
         </Dialog.Popup>

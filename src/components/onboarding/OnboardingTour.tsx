@@ -1,3 +1,4 @@
+import { useTranslation } from "react-i18next";
 import { Button } from "@gryt/ui";
 import { useReducedMotion } from "motion/react";
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
@@ -76,6 +77,7 @@ export function OnboardingTour({
   /** The server an owner tour is about. */
   host?: string;
 }) {
+  const { t } = useTranslation();
   const [index, setIndex] = useState(0);
   const [rect, setRect] = useState<Rect | null>(null);
 
@@ -314,10 +316,10 @@ export function OnboardingTour({
   }
 
   const lit = focusShown && !bye ? rect : null;
-  const stepLine = lit && { id: shownStep.id, title: shownStep.title, body: shownStep.body };
-  let said = waving ? { id: "hello", title: hello } : stepLine;
-  if (pointing && !bye) said = { id: pointing.id, title: pointing.line };
-  if (bye) said = { id: "bye", title: byeLine };
+  const stepLine = lit && { id: shownStep.id, title: t(shownStep.title), body: t(shownStep.body) };
+  let said = waving ? { id: "hello", title: t(hello) } : stepLine;
+  if (pointing && !bye) said = { id: pointing.id, title: t(pointing.line) };
+  if (bye) said = { id: "bye", title: t(byeLine) };
   const spot = lit ?? (bye ? null : pointing?.rect);
   const cut = spot && {
     top: spot.top - HALO,
@@ -351,22 +353,22 @@ export function OnboardingTour({
             <div
               role="dialog"
               aria-modal="false"
-              aria-label={shownStep.title}
+              aria-label={t(shownStep.title)}
               className="flex items-center gap-2 rounded-full bg-gryt-surface py-1 pr-1 pl-3 shadow-[0_10px_30px_rgb(0_0_0/0.35)]"
             >
               <span className="font-mono text-xs text-gryt-muted">
                 {steps.indexOf(shownStep) + 1}/{steps.length}
               </span>
               <Button tone="ghost" size="small" onClick={goodbye}>
-                Skip
+                {t("Skip")}
               </Button>
               {index > 0 && (
                 <Button tone="neutral" size="small" onClick={() => setIndex((current) => current - 1)}>
-                  Back
+                  {t("Back")}
                 </Button>
               )}
               <Button size="small" onClick={advance}>
-                {isLast ? "Done" : "Next"}
+                {isLast ? t("Done") : t("Next")}
               </Button>
             </div>
           )

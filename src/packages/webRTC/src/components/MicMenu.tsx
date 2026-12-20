@@ -1,3 +1,4 @@
+import { useTranslation } from "react-i18next";
 import { type CallControlState, Popover, Select, SplitArrow, Switch } from "@gryt/ui";
 import { useMicrophone } from "@gryt/voice";
 import { useEffect, useRef, useState } from "react";
@@ -22,6 +23,7 @@ export function MicMenu({ state, open, onOpenChange }: {
   open: boolean;
   onOpenChange: (open: boolean) => void;
 }) {
+  const { t } = useTranslation();
   const { micID, setMicID, rnnoiseEnabled, setRnnoiseEnabled, isMuted, openSettings } = useSettings();
   const { devices, getDevices } = useMicrophone();
   const seen = useRef<Set<string> | null>(null);
@@ -46,7 +48,7 @@ export function MicMenu({ state, open, onOpenChange }: {
       <span className="flex w-full items-center gap-2">
         <span className="truncate">{d.label || `Microphone ${i + 1}`}</span>
         {fresh.has(d.deviceId) && (
-          <span className="ml-auto rounded-full bg-gryt-success-9 px-1.5 text-[10px] font-bold text-gryt-success-1">new</span>
+          <span className="ml-auto rounded-full bg-gryt-success-9 px-1.5 text-[10px] font-bold text-gryt-success-1">{t("new")}</span>
         )}
       </span>
     ),
@@ -54,19 +56,19 @@ export function MicMenu({ state, open, onOpenChange }: {
 
   return (
     <Popover.Root open={open} onOpenChange={onOpenChange}>
-      <Popover.Trigger render={<SplitArrow state={state} open={open} aria-label="Microphone options" />} />
+      <Popover.Trigger render={<SplitArrow state={state} open={open} aria-label={t("Microphone options")} />} />
       <Popover.Portal>
         <Popover.Positioner side="top" align="start" sideOffset={12}>
           <Popover.Popup
-            aria-label="Microphone"
+            aria-label={t("Microphone")}
             // A mouse open leaves focus alone, so the dropdown doesn't open wearing its focus ring.
             initialFocus={(type) => type === "keyboard"}
             style={CALL_MENU_STYLE}
           >
-            <div className="px-2.5 pt-2 pb-1 text-xs font-bold text-gryt-muted">Microphone</div>
+            <div className="px-2.5 pt-2 pb-1 text-xs font-bold text-gryt-muted">{t("Microphone")}</div>
             <div className="px-2.5 pt-0.5 pb-1.5">
               <Select
-                aria-label="Microphone"
+                aria-label={t("Microphone")}
                 value={micID || options[0]?.value || ""}
                 onValueChange={(v) => setMicID(String(v))}
                 options={options}
@@ -78,13 +80,13 @@ export function MicMenu({ state, open, onOpenChange }: {
               <MicLevel muted={isMuted} />
               {isMuted && (
                 <div className="mt-1.5 text-xs" style={{ color: "var(--gryt-danger-11)" }}>
-                  You&rsquo;re muted, so nothing is sent. The bar still shows your mic works.
+                  {t("You’re muted, so nothing is sent. The bar still shows your mic works.")}
                 </div>
               )}
             </div>
             <div className="mx-1 my-1.5 h-px bg-gryt-neutral-6" />
             <label className="flex cursor-pointer items-center gap-2.5 rounded-[10px] px-2.5 py-2 text-sm">
-              <span className="flex-1">Noise suppression</span>
+              <span className="flex-1">{t("Noise suppression")}</span>
               <Switch checked={rnnoiseEnabled} onCheckedChange={setRnnoiseEnabled} />
             </label>
             <button
@@ -95,7 +97,7 @@ export function MicMenu({ state, open, onOpenChange }: {
                 openSettings("audio");
               }}
             >
-              Open audio settings
+              {t("Open audio settings")}
               <PiArrowRightBold size={12} />
             </button>
           </Popover.Popup>
@@ -107,6 +109,7 @@ export function MicMenu({ state, open, onOpenChange }: {
 
 /** Reads the mic before the gate and the mute, so it moves whenever the mic hears you. Mounted only while open. */
 function MicLevel({ muted }: { muted: boolean }) {
+  const { t } = useTranslation();
   const { microphoneBuffer } = useMicrophone();
   const analyser = microphoneBuffer.analyser ?? microphoneBuffer.monitorAnalyser;
   const [level, setLevel] = useState(0);
@@ -129,7 +132,7 @@ function MicLevel({ muted }: { muted: boolean }) {
   return (
     <div
       role="meter"
-      aria-label="Your microphone level"
+      aria-label={t("Your microphone level")}
       aria-valuemin={0}
       aria-valuemax={100}
       aria-valuenow={Math.round(level * 100)}

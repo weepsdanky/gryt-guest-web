@@ -1,3 +1,4 @@
+import { useTranslation } from "react-i18next";
 import { Badge, Button, IconButton } from "@gryt/ui";
 import type { StreamSources } from "@gryt/voice";
 import { useCallback, useEffect, useState } from "react";
@@ -128,6 +129,7 @@ interface MobileServerViewProps {
 }
 
 export const MobileServerView = (props: MobileServerViewProps) => {
+  const { t } = useTranslation();
   const { onChannelClick } = props;
   const [channelsOpen, setChannelsOpen] = useState(false);
 
@@ -178,7 +180,7 @@ export const MobileServerView = (props: MobileServerViewProps) => {
         }}>
         <IconButton tone="ghost" size="xsmall"
           onClick={() => setChannelsOpen(true)}
-          aria-label="Open channels"
+          aria-label={t("Open channels")}
         >
           <PiList size={22} />
         </IconButton>
@@ -200,7 +202,7 @@ export const MobileServerView = (props: MobileServerViewProps) => {
         ) : (
           <IconButton tone="ghost" size="xsmall"
             onClick={() => setMembersOpen(true)}
-            aria-label="Open members"
+            aria-label={t("Open members")}
           >
             <PiUsersThreeFill size={22} />
           </IconButton>
@@ -302,7 +304,7 @@ export const MobileServerView = (props: MobileServerViewProps) => {
               }}
             >
               <PiChatsTeardropFill size={18} />
-              <span style={{ flex: 1, textAlign: "left" }}>Direct messages</span>
+              <span style={{ flex: 1, textAlign: "left" }}>{t("Direct messages")}</span>
               {dmUnread > 0 && <Badge tone="unread">{dmUnread > 99 ? "99+" : dmUnread}</Badge>}
             </Button>
           </div>

@@ -1,3 +1,4 @@
+import { useTranslation } from "react-i18next";
 import { IconButton } from "@gryt/ui";
 import type { StreamSources } from "@gryt/voice";
 import { AnimatePresence, motion } from "motion/react";
@@ -40,6 +41,7 @@ export const VoiceSheetButton = ({
   videoStreams?: Record<string, MediaStream>;
   streamSources?: StreamSources;
 }) => {
+  const { t } = useTranslation();
   const [open, setOpen] = useState(false);
 
   return (
@@ -60,7 +62,7 @@ export const VoiceSheetButton = ({
           >
             <IconButton
               size="large"
-              aria-label="Open call controls"
+              aria-label={t("Open call controls")}
               onClick={() => setOpen(true)}
               style={{
                 width: 56,

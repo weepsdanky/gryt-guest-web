@@ -1,3 +1,4 @@
+import { useTranslation } from "react-i18next";
 import { PiChatsTeardropFill, PiChatTeardropTextFill, PiRobotFill, PiSpeakerHighFill } from "../../../../lib/icons";
 import type { ChannelKind } from "./channelKind";
 
@@ -15,6 +16,7 @@ export function ChannelKindPicker({
   value: ChannelKind;
   onChange: (kind: ChannelKind) => void;
 }) {
+  const { t } = useTranslation();
   return (
     <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 10 }}>
       {KINDS.map(({ key, label, desc, Icon }) => {
@@ -34,8 +36,8 @@ export function ChannelKindPicker({
           >
             <Icon size={22} style={{ color: "var(--gryt-accent-11)", flexShrink: 0, marginTop: 1 }} />
             <span>
-              <span style={{ display: "block", fontSize: 13.5, fontWeight: 700, color: "var(--gryt-neutral-12)" }}>{label}</span>
-              <span style={{ display: "block", fontSize: 11.5, color: "var(--gryt-neutral-10)", marginTop: 2, lineHeight: 1.35 }}>{desc}</span>
+              <span style={{ display: "block", fontSize: 13.5, fontWeight: 700, color: "var(--gryt-neutral-12)" }}>{t(label)}</span>
+              <span style={{ display: "block", fontSize: 11.5, color: "var(--gryt-neutral-10)", marginTop: 2, lineHeight: 1.35 }}>{t(desc)}</span>
             </span>
           </button>
         );

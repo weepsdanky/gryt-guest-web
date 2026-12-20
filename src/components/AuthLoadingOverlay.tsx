@@ -1,3 +1,4 @@
+import { useTranslation } from "react-i18next";
 /* Hallmark · component: overlay · genre: modern-minimal · theme: @gryt/ui (design.md)
  * states: verifying · slow · accounts-down · offline · exiting · reduced-motion · critique: P5 H5 E5 S5 R5 V4 */
 import { AnimatePresence, motion, useReducedMotion } from "motion/react";
@@ -43,6 +44,7 @@ export function AuthLoadingOverlay({
   open: boolean;
   fadeDurationMs?: number;
 }) {
+  const { t } = useTranslation();
   // Left uncovered on purpose, so the window stays draggable and closable while
   // this is up.
   const titlebarHeight = isElectron() ? TITLEBAR_HEIGHT : 0;
@@ -125,7 +127,7 @@ export function AuthLoadingOverlay({
             userSelect: "none"
           }}
           role="status"
-          aria-label="Checking whether you are signed in"
+          aria-label={t("Checking whether you are signed in")}
           aria-live="polite"
           /* Not busy once it is leaving, and hidden from a screen reader — a
              sheet mid-exit is decoration. */
@@ -207,7 +209,7 @@ export function AuthLoadingOverlay({
                     transition={{ duration: 0.25 }}
                   >
                     <p className="text-sm text-gryt-muted text-center" style={{ margin: 0 }}>
-                      Checking whether you&rsquo;re signed in
+                      {t("Checking whether you’re signed in")}
                     </p>
                   </motion.div>
                 )}

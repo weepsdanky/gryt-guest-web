@@ -1,3 +1,4 @@
+import { useTranslation } from "react-i18next";
 import { Slider, Switch } from "@gryt/ui";
 import React from "react";
 
@@ -9,6 +10,15 @@ import { useSettings } from "../hooks/useSettings";
  * amber; cyan at step 11, which holds contrast in both themes.
  */
 const ADVANCED_COLOR = "cyan" as const;
+
+// Search anchors use the original title. Only translate what is displayed.
+function useSettingTitle(title: string) {
+  const { t } = useTranslation();
+  const afk = /^AFK timeout: (\d+) minutes$/.exec(title);
+  if (afk) return t("AFK timeout: {{minutes}} minutes", { minutes: afk[1] });
+  const part = title.indexOf(": ");
+  return part < 0 ? t(title) : t(title.slice(0, part)) + title.slice(part);
+}
 
 // Reusable wrapper components following DRY principles
 interface SettingGroupProps {
@@ -23,6 +33,7 @@ interface SettingGroupProps {
 }
 
 export function SettingGroup({ title, description, children, advanced }: SettingGroupProps) {
+  const displayTitle = useSettingTitle(title);
   const { showAdvanced } = useSettings();
   // Anchor for search results to scroll to. Derived from the title by the same
   // function the index uses, and it ignores any ": value" suffix.
@@ -44,7 +55,7 @@ export function SettingGroup({ title, description, children, advanced }: Setting
 
   return (
     <div className="flex flex-col gap-2" id={anchor} data-setting={anchor} data-advanced={advanced || undefined}>
-      <span className="font-medium text-sm" color={advanced ? ADVANCED_COLOR : undefined}>{title}</span>
+      <span className="font-medium text-sm" color={advanced ? ADVANCED_COLOR : undefined}>{displayTitle}</span>
       <span className="text-xs text-gryt-muted">{description}</span>
       {children}
     </div>
@@ -85,11 +96,13 @@ interface ToggleSettingProps {
 }
 
 export function ToggleSetting({ title, description, checked, onCheckedChange, statusText, advanced }: ToggleSettingProps) {
+  const { t } = useTranslation();
+  const displayTitle = useSettingTitle(title);
   return (
     <SettingGroup title={title} description={description} advanced={advanced}>
       <div className="flex items-center justify-between">
         <div className="flex flex-col gap-1">
-          <span className="text-sm text-gryt-muted">Enable {title}</span>
+          <span className="text-sm text-gryt-muted">{t("Enable {{title}}", { title: displayTitle })}</span>
           {statusText && (
             <span className="text-xs text-gryt-muted">{statusText}</span>
           )}

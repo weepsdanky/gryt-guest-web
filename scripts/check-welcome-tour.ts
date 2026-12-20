@@ -114,7 +114,7 @@ const firstRun = { nickname: "Iron" };
   const welcome = readFileSync(join(root, "src/components/welcome.tsx"), "utf8");
   assert.match(
     welcome,
-    /onClick=\{\(\) => completeWelcome\(\{ startTour: true \}\)\}\s*>\s*Get a tour/,
+    /onClick=\{\(\) => completeWelcome\(\{ startTour: true \}\)\}\s*>\s*\{t\("Get a tour"\)\}/,
     "Get a tour should call completeWelcome({ startTour: true })",
   );
   const mainApp = readFileSync(join(root, "src/components/mainApp.tsx"), "utf8");

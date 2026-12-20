@@ -1,3 +1,4 @@
+import { useTranslation } from "react-i18next";
 import { Slider } from "@gryt/ui";
 import type { StreamSources } from "@gryt/voice";
 import { useCallback, useEffect, useRef, useState } from "react";
@@ -44,6 +45,7 @@ export function FocusedVideoView({
   /** Someone else's screen share: stop watching it altogether (GRYT-1681). */
   onStopWatching?: () => void;
 }) {
+  const { t } = useTranslation();
   const ref = useRef<HTMLVideoElement>(null);
   const containerRef = useRef<HTMLDivElement>(null);
   const [volume, setVolume] = useState(() => {
@@ -209,7 +211,7 @@ export function FocusedVideoView({
                 type="button"
                 style={iconBtnStyle}
                 onClick={toggleMute}
-                aria-label={volume > 0 ? "Mute stream" : "Unmute stream"}
+                aria-label={volume > 0 ? t("Mute stream") : t("Unmute stream")}
               >
                 {volume > 0 ? <PiSpeakerHighFill size={16} /> : <PiSpeakerSlashFill size={16} />}
               </button>
@@ -229,7 +231,7 @@ export function FocusedVideoView({
               type="button"
               style={iconBtnStyle}
               onClick={onStopWatching}
-              aria-label="Stop watching"
+              aria-label={t("Stop watching")}
             >
               <PiEyeSlashFill size={16} />
             </button>
@@ -240,7 +242,7 @@ export function FocusedVideoView({
               type="button"
               style={iconBtnStyle}
               onClick={onPopout}
-              aria-label="Pop out video"
+              aria-label={t("Pop out video")}
             >
               <PiArrowSquareOutFill size={16} />
             </button>
@@ -250,7 +252,7 @@ export function FocusedVideoView({
             type="button"
             style={iconBtnStyle}
             onClick={toggleFullscreen}
-            aria-label={isFullscreen ? "Exit fullscreen" : "Fullscreen"}
+            aria-label={isFullscreen ? t("Exit fullscreen") : t("Fullscreen")}
           >
             {isFullscreen ? <PiCornersInFill size={16} /> : <PiCornersOutFill size={16} />}
           </button>
@@ -259,7 +261,7 @@ export function FocusedVideoView({
             type="button"
             style={iconBtnStyle}
             onClick={onClose}
-            aria-label="Minimize"
+            aria-label={t("Minimize")}
           >
             <PiArrowLineLeftFill size={16} />
           </button>

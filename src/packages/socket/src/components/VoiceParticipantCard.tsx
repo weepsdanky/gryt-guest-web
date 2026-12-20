@@ -1,3 +1,4 @@
+import { useTranslation } from "react-i18next";
 import { Avatar, Button, Skeleton, Tooltip } from "@gryt/ui";
 import type { StreamSources } from "@gryt/voice";
 import { useMicrophone, useSFU } from "@gryt/voice";
@@ -302,12 +303,13 @@ function LatencyBadge({
   stats: LatencyDisplayStats | undefined;
   isSelf: boolean;
 }) {
+  const { t } = useTranslation();
   if (stats?.measuredRttMs !== undefined) {
     const buffered = stats.bufferedMs == null ? "" : ` · ${Math.round(stats.bufferedMs)} ms of theirs buffered here`;
     return (
       <Tooltip title={`Round trip through the SFU, measured${buffered}`}>
         <span className="text-xs" style={{ color: latencyColor(stats.measuredRttMs / 2), fontVariantNumeric: "tabular-nums", cursor: "default" }}>
-          {Math.round(stats.measuredRttMs)}ms
+          {Math.round(stats.measuredRttMs)}{t("ms")}
         </span>
       </Tooltip>
     );
@@ -335,7 +337,7 @@ function LatencyBadge({
           fontVariantNumeric: "tabular-nums",
           cursor: "default",
         }}>
-        {Math.round(oneWay)}ms
+        {Math.round(oneWay)}{t("ms")}
       </span>
     </Tooltip>
   );
@@ -396,6 +398,7 @@ export function VoiceParticipantCard({
   /** Overridden to 12 for the two-participant picture-in-picture tile. */
   tileRadius?: number;
 }) {
+  const { t } = useTranslation();
   const isScreenTile = itemId.startsWith("screen:");
   const { framingByClient, localFraming } = useVideoFraming();
   const serverUserId: string | undefined = client?.serverUserId;
@@ -438,8 +441,8 @@ export function VoiceParticipantCard({
 
     if (!screenStream && !hasPendingRemoteScreen) return null;
 
-    let screenTitle = isSelf ? "Your Screen" : `${client.nickname}'s Screen`;
-    if (share.name) screenTitle = isSelf ? `Your ${share.name}` : `${client.nickname} · ${share.name}`;
+    let screenTitle = isSelf ? t("Your Screen") : t("{{name}}'s Screen", { name: client.nickname });
+    if (share.name) screenTitle = isSelf ? t("Your {{name}}", { name: share.name }) : `${client.nickname} · ${share.name}`;
     const sharerTint = tileTint(client.nickname, memberInfo?.avatarColor, { nickname: client.nickname, worn: memberInfo?.avatarWorn });
     const shareId = share.videoStreamID;
     // Someone else's share waits for a click: nothing draws or plays until you choose to watch.
@@ -514,7 +517,7 @@ export function VoiceParticipantCard({
             <PiMonitorArrowUpFill size={28} />
             <span className="text-[13px] font-bold">{screenTitle}</span>
             <Button size="small" onClick={() => shareId && watchShare(shareId)}>
-              Watch
+              {t("Watch")}
             </Button>
           </div>
         ) : (
@@ -529,12 +532,12 @@ export function VoiceParticipantCard({
               objectFit="contain"
               pendingLabel={
                 isSelf
-                  ? "Starting your screen share…"
+                  ? t("Starting your screen share…")
                   : `${client.nickname} is starting their screen share…`
               }
               stalledLabel={
                 isSelf
-                  ? "Your screen isn't coming through"
+                  ? t("Your screen isn't coming through")
                   : `${client.nickname}'s screen isn't coming through`
               }
               statusIcons={<PiMonitorArrowUpFill size={10} color="var(--gryt-secondary-9)" />}
@@ -558,7 +561,7 @@ export function VoiceParticipantCard({
                 className="pointer-events-none absolute bottom-2.5 right-2.5 rounded-full px-2 py-0.5 text-xs"
                 style={{ background: ON_VIDEO.glass, color: ON_VIDEO.sound }}
               >
-                ♪ {isSelf ? "sound on" : "sound"}
+                ♪ {isSelf ? t("sound on") : "sound"}
               </span>
             )}
             {!isSelf && shareId && (
@@ -606,7 +609,7 @@ export function VoiceParticipantCard({
           row. Everything else still belongs beside the name. */}
       {client.isAFK && (
         <span className="text-xs font-bold" style={{ color: "#fff" }}>
-          AFK
+          {t("AFK")}
         </span>
       )}
 
@@ -733,7 +736,7 @@ export function VoiceParticipantCard({
 
             {client.isAFK && (
               <span className="text-xs font-bold text-gryt-warning">
-                AFK
+                {t("AFK")}
               </span>
             )}
           </div>
@@ -811,8 +814,8 @@ export function VoiceParticipantCard({
                     itemId,
                     stream: cameraStream,
                     title: isSelf
-                      ? "Your Camera"
-                      : `${client.nickname}'s Camera`,
+                      ? t("Your Camera")
+                      : t("{{name}}'s Camera", { name: client.nickname }),
                     objectFit: "cover",
                     mirrored: isSelf ? cameraMirrored : false,
                   })
@@ -872,7 +875,7 @@ export function VoiceParticipantCard({
               onPopout(
                 itemId,
                 cameraStream,
-                isSelf ? "Your Camera" : `${client.nickname}'s Camera`,
+                isSelf ? t("Your Camera") : `${client.nickname}'s Camera`,
               )
           : undefined
       }

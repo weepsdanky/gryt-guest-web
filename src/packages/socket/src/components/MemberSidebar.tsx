@@ -1,3 +1,4 @@
+import { useTranslation } from "react-i18next";
 import { Avatar, MemberItem as MemberRow, Popover } from "@gryt/ui";
 import { useCallback, useMemo, useState } from "react";
 
@@ -170,10 +171,11 @@ const MemberItem = ({
   cardOpen: boolean;
   onCardOpenChange: (open: boolean) => void;
 }) => {
+  const { t } = useTranslation();
   const isSelf = member.serverUserId === currentServerUserId;
   const { label: inVoiceLabel, color: statusColor } = statusConfig[member.status];
-  let statusLabel = inVoiceLabel;
-  if (member.status === "in_voice" && member.sharing) statusLabel = member.sharing > 1 ? `Sharing ${member.sharing} windows` : "Sharing";
+  let statusLabel = t(inVoiceLabel);
+  if (member.status === "in_voice" && member.sharing) statusLabel = member.sharing > 1 ? t("Sharing {{windows}} windows", { windows: member.sharing }) : t("Sharing");
   const isOffline = member.status === "offline";
   const showStatusLine = member.status === "in_voice" || member.status === "afk";
   const rowCard = useRowCard(member, serverHost);
@@ -270,6 +272,7 @@ export const MemberSidebar = ({
   width = 240,
   avatarsOnly = false,
 }: MemberSidebarProps) => {
+  const { t } = useTranslation();
   const { roles } = useServerPermissions(serverHost);
   const { resolvedAppearance } = useTheme();
 
@@ -303,7 +306,7 @@ export const MemberSidebar = ({
   const groupGap = avatarsOnly ? "mt-2" : "mt-4";
 
   return (
-    <div role="complementary" aria-label="Members" style={{ width,
+    <div role="complementary" aria-label={t("Members")} style={{ width,
         background: "var(--gryt-neutral-3)",
         borderRadius: "var(--gryt-radius-xl)",
         height: "100%",
@@ -354,7 +357,7 @@ export const MemberSidebar = ({
                   margin: 0,
                 }}
               >
-                {group.title} — {group.members.length}
+                {group.key === "__ungrouped__" || group.key === "__offline__" ? t(group.title) : group.title} — {group.members.length}
               </h3>
 
               <div className="flex flex-col gap-1">

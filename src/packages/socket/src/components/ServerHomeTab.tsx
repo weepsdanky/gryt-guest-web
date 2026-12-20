@@ -1,3 +1,4 @@
+import { useTranslation } from "react-i18next";
 import { Avatar, Button, Chip, Meter } from "@gryt/ui";
 import { useEffect, useState } from "react";
 import type { Socket } from "socket.io-client";
@@ -25,6 +26,7 @@ function Stat({ label, value }: { label: string; value: string }) {
 }
 
 function Usage({ label, used, limit }: { label: string; used: number | null; limit?: number }) {
+  const { t } = useTranslation();
   const pct = used == null || !limit ? 0 : Math.min(100, (used / limit) * 100);
   const tone = pct >= 90 ? "danger" : "primary";
   return (
@@ -32,8 +34,8 @@ function Usage({ label, used, limit }: { label: string; used: number | null; lim
       <Label>{label}</Label>
       {limit ? <Meter value={pct} aria-label={label} tone={pct >= 75 && pct < 90 ? "warning" : tone} /> : null}
       <div className="flex justify-between text-sm">
-        <strong>{used == null ? "Not counted yet" : formatFileSize(used)}</strong>
-        {limit ? <span className="text-gryt-muted">of {formatFileSize(limit)}</span> : null}
+        <strong>{used == null ? t("Not counted yet") : formatFileSize(used)}</strong>
+        {limit ? <span className="text-gryt-muted">{t("of")} {formatFileSize(limit)}</span> : null}
       </div>
     </div>
   );
@@ -59,6 +61,7 @@ export function ServerHomeTab({
   has: (permission: string) => boolean;
   onGo: (tab: string) => void;
 }) {
+  const { t } = useTranslation();
   const invite = useOpenInviteLink(host);
   const [messages, setMessages] = useState<number | null>(null);
   const [waiting, setWaiting] = useState(0);
@@ -86,8 +89,8 @@ export function ServerHomeTab({
 
   const online = members.filter((m) => m.status !== "offline").length;
   const needs = [
-    waiting > 0 && { t: `${waiting} waiting to join`, v: "Let them in from Members", tab: "members", action: "Review" },
-    reports > 0 && { t: `${reports} open ${reports === 1 ? "report" : "reports"}`, v: "In Moderation", tab: "moderation", action: "Open" },
+    waiting > 0 && { t: `${waiting} waiting to join`, v: "Let them in from Members", tab: "members", action: t("Review") },
+    reports > 0 && { t: `${reports} open ${reports === 1 ? "report" : "reports"}`, v: "In Moderation", tab: "moderation", action: t("Open") },
   ].filter(Boolean) as { t: string; v: string; tab: string; action: string }[];
 
   return (
@@ -100,33 +103,33 @@ export function ServerHomeTab({
         </span>
         {cloudUsage && <Chip tone="primary">{cloudUsage.plan.name} plan</Chip>}
         <Button size="large" onClick={() => (invite.available ? void invite.copy() : onGo("invites"))}>
-          Invite a friend
+          {t("Invite a friend")}
         </Button>
       </div>
 
       <div className="grid grid-cols-[repeat(auto-fit,minmax(9rem,1fr))] gap-3">
-        <Stat label="Members" value={String(members.length)} />
-        {messages != null && <Stat label="Messages" value={messages.toLocaleString("en-GB").replace(/,/g, " ")} />}
-        <Stat label="Online now" value={String(online)} />
+        <Stat label={t("Members")} value={String(members.length)} />
+        {messages != null && <Stat label={t("Messages")} value={messages.toLocaleString("en-GB").replace(/,/g, " ")} />}
+        <Stat label={t("Online now")} value={String(online)} />
       </div>
 
       {(cloudUsage || storage) && (
         <div className="grid grid-cols-[repeat(auto-fit,minmax(14rem,1fr))] gap-3">
           {cloudUsage ? (
             <>
-              <Usage label="Storage" used={cloudUsage.storage.used} limit={cloudUsage.storage.limit} />
-              <Usage label="Transfer this month" used={cloudUsage.transfer.sent} />
+              <Usage label={t("Storage")} used={cloudUsage.storage.used} limit={cloudUsage.storage.limit} />
+              <Usage label={t("Transfer this month")} used={cloudUsage.transfer.sent} />
             </>
           ) : (
-            storage && <Usage label="Storage" used={storage.used} limit={storage.limit ?? undefined} />
+            storage && <Usage label={t("Storage")} used={storage.used} limit={storage.limit ?? undefined} />
           )}
         </div>
       )}
 
       <div className="flex flex-col gap-2">
-        <Label>Needs you</Label>
+        <Label>{t("Needs you")}</Label>
         {needs.length === 0 ? (
-          <span className="text-sm text-gryt-muted">Nothing needs you right now.</span>
+          <span className="text-sm text-gryt-muted">{t("Nothing needs you right now.")}</span>
         ) : (
           <div className="overflow-hidden rounded-[var(--gryt-radius-surface)] border border-gryt-border bg-gryt-surface">
             {needs.map((n, i) => (

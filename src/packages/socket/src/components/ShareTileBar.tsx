@@ -1,3 +1,4 @@
+import { useTranslation } from "react-i18next";
 import { Slider, Tooltip } from "@gryt/ui";
 import type { StreamSources } from "@gryt/voice";
 import { useState } from "react";
@@ -16,13 +17,14 @@ export function ShareTileBar({ name, audioStreamId, streamSources, onStop }: {
   streamSources?: StreamSources;
   onStop: () => void;
 }) {
+  const { t } = useTranslation();
   const gain = audioStreamId ? streamSources?.[audioStreamId]?.gain : undefined;
   // The tile mounts before VoiceView puts the held level back, so the gain itself still reads 0 here.
   const held = audioStreamId ? heldShareGain.get(audioStreamId) : undefined;
   const [volume, setVolume] = useState(() => (gain ? gainToSlider(held ?? gain.gain.value, 200) : 100));
   return (
     <>
-      <Tooltip title="Stop watching">
+      <Tooltip title={t("Stop watching")}>
         <button
           type="button"
           aria-label={`Stop watching ${name}`}
@@ -67,9 +69,9 @@ export function ShareTileBar({ name, audioStreamId, streamSources, onStop }: {
           style={{ background: "var(--gryt-neutral-5)", color: "#fff" }}
           onClick={onStop}
         >
-          Stop watching
+          {t("Stop watching")}
         </button>
-        <Tooltip title="Fullscreen">
+        <Tooltip title={t("Fullscreen")}>
           <button
             type="button"
             aria-label={`Show ${name} fullscreen`}

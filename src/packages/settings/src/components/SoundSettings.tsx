@@ -1,3 +1,4 @@
+import { useTranslation } from "react-i18next";
 import { Button, IconButton, Select, Slider, Switch, Tooltip } from "@gryt/ui";
 import { useEffect, useRef } from "react";
 
@@ -43,6 +44,7 @@ export function SoundSettings({
   loopPreview = false,
   showAlert,
 }: SoundSettingsProps) {
+  const { t } = useTranslation();
   const chosenPreset = presetIdOf(customSoundFile);
   const uploaded = customSoundFile !== null && chosenPreset === null;
   const fileInputRef = useRef<HTMLInputElement>(null);
@@ -163,7 +165,7 @@ export function SoundSettings({
   return (
     <div className="flex flex-col gap-3">
       <span className="font-medium text-base">
-        {label}
+        {t(label)}
       </span>
 
       <div className="flex items-center justify-between">
@@ -228,7 +230,7 @@ export function SoundSettings({
 
           {presets && (
             <div className="flex flex-col gap-2">
-              <span className="font-medium text-sm">Sound</span>
+              <span className="font-medium text-sm">{t("Sound")}</span>
               <div className="flex items-center gap-2">
                 <div style={{ flexGrow: 1 }}>
                   <Select
@@ -243,7 +245,7 @@ export function SoundSettings({
                     }}
                     options={[
                       ...presets.map((p) => ({ label: p.label, value: p.id })),
-                      ...(uploaded ? [{ label: "Your file", value: "custom" }] : []),
+                      ...(uploaded ? [{ label: t("Your file"), value: "custom" }] : []),
                     ]}
                   />
                 </div>
@@ -257,7 +259,7 @@ export function SoundSettings({
               <span className="font-medium text-sm">
                 Custom Sound File
               </span>
-              <Tooltip title="Reset to default sound" side="top">
+              <Tooltip title={t("Reset to default sound")} side="top">
                 <IconButton tone="ghost" size="xsmall"
                   onClick={resetSound}
                   disabled={!customSoundFile}

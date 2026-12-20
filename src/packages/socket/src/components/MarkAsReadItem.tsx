@@ -1,3 +1,4 @@
+import { useTranslation } from "react-i18next";
 import { ContextMenu, Menu } from "@gryt/ui";
 
 import {
@@ -33,6 +34,7 @@ export type MarkReadScope =
  */
 export function MarkAsReadItem({ host, scope, inMenu = false }: { host: string; scope: MarkReadScope; inMenu?: boolean }) {
   const M = (inMenu ? Menu : ContextMenu) as typeof ContextMenu;
+  const { t } = useTranslation();
   const { sockets } = useSockets();
   const { serverUnreadCount, channelUnreadCount } = useUnreadTracker();
   const { serverMentionCount, conversationMentionCount } = useMentionTracker();
@@ -87,7 +89,7 @@ export function MarkAsReadItem({ host, scope, inMenu = false }: { host: string; 
   return (
     <M.Item disabled={waiting === 0} onClick={onClick}>
       {inMenu && <PiChecksBold size={16} />}
-      Mark as read
+      {t("Mark as read")}
     </M.Item>
   );
 }

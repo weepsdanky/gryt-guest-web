@@ -1,3 +1,4 @@
+import { useTranslation } from "react-i18next";
 import { BAR_BUTTON_STYLE, CallControlButton, type CallControlButtonProps, Popover, SPLIT_BUTTON_CLASS, SplitArrow, SplitControl } from "@gryt/ui";
 import { useCamera } from "@gryt/voice";
 import { type RefObject, useEffect, useRef, useState } from "react";
@@ -43,6 +44,7 @@ const MENU_STYLE = { ...CALL_MENU_STYLE, width: 330, maxWidth: "calc(100vw - 2re
 
 /** Off, it opens the preview, or turns straight on. On, pressing it turns it off and the arrow opens the menu. */
 export function CameraControl({ iconSize = 16, size, allowed = true, side = "top", split = false }: CameraControlProps) {
+  const { t } = useTranslation();
   const { cameraEnabled, setCameraEnabled } = useCamera();
   const { cameraPreviewFirst } = useSettings();
   const [open, setOpen] = useState(false);
@@ -61,7 +63,7 @@ export function CameraControl({ iconSize = 16, size, allowed = true, side = "top
     style: split ? BAR_BUTTON_STYLE : undefined,
     state,
     idleClassName: split ? SPLIT_BUTTON_CLASS : undefined,
-    "aria-label": cameraEnabled ? "Turn camera off" : "Turn camera on",
+    "aria-label": cameraEnabled ? t("Turn camera off") : t("Turn camera on"),
   } as const;
   const icon = cameraEnabled ? <PiCameraFill size={iconSize} /> : <PiCameraSlashFill size={iconSize} />;
   const button = cameraEnabled || !cameraPreviewFirst
@@ -75,7 +77,7 @@ export function CameraControl({ iconSize = 16, size, allowed = true, side = "top
           state={state}
           rootRef={splitRef}
           arrowOpen={open}
-          arrow={<Popover.Trigger render={<SplitArrow state={state} open={open} aria-label="Camera options" />} />}
+          arrow={<Popover.Trigger render={<SplitArrow state={state} open={open} aria-label={t("Camera options")} />} />}
         >
           {button}
         </SplitControl>
@@ -88,7 +90,7 @@ export function CameraControl({ iconSize = 16, size, allowed = true, side = "top
           anchor={split ? atPanelEdge(splitRef, cameraEnabled ? 12 : 0, cameraEnabled ? MENU_STYLE.width : PREVIEW_STYLE.width) : undefined}
         >
           <Popover.Popup
-            aria-label={cameraEnabled ? "Camera" : "Turn your camera on"}
+            aria-label={cameraEnabled ? "Camera" : t("Turn your camera on")}
             initialFocus={(type) => type === "keyboard"}
             style={cameraEnabled ? MENU_STYLE : PREVIEW_STYLE}
           >
@@ -102,6 +104,7 @@ export function CameraControl({ iconSize = 16, size, allowed = true, side = "top
 
 /** The arrow's menu while the camera is on. Every change applies straight away. */
 function CameraMenu() {
+  const { t } = useTranslation();
   const { setCameraEnabled, devices, cameraStream } = useCamera();
   const {
     cameraID, setCameraID, cameraQuality, setCameraQuality, cameraFps, setCameraFps,
@@ -113,7 +116,7 @@ function CameraMenu() {
   return (
     <>
       <div className="flex flex-col gap-1 px-2 py-1.5">
-        <FieldRow label="Camera">
+        <FieldRow label={t("Camera")}>
           <CameraSelect value={cameraID} onChange={setCameraID} devices={devices} />
         </FieldRow>
         <QualityFields
@@ -123,18 +126,18 @@ function CameraMenu() {
           track={cameraStream?.getVideoTracks()[0] ?? null}
           deviceId={cameraID}
         />
-        <SwitchRow label="Keep my face centered" checked={faceFramingEnabled} onCheckedChange={setFaceFramingEnabled} />
-        <SwitchRow label="Mirror my own view" checked={cameraMirrored} onCheckedChange={setCameraMirrored} />
+        <SwitchRow label={t("Keep my face centered")} checked={faceFramingEnabled} onCheckedChange={setFaceFramingEnabled} />
+        <SwitchRow label={t("Mirror my own view")} checked={cameraMirrored} onCheckedChange={setCameraMirrored} />
       </div>
       <div className="mx-1 my-1.5 h-px bg-gryt-neutral-6" />
       {/* With following on the crop is already on your face, so a one-off look would move nothing. */}
       {!faceFramingEnabled && (
         <button type="button" className={`${item} text-gryt-accent-10`} disabled={detecting} onClick={() => void recentre()}>
-          Center it now
+          {t("Center it now")}
         </button>
       )}
       <Popover.Close render={<button type="button" className={`${item} text-gryt-danger`} />} onClick={() => setCameraEnabled(false)}>
-        Turn camera off
+        {t("Turn camera off")}
       </Popover.Close>
     </>
   );

@@ -1,3 +1,4 @@
+import { useTranslation } from "react-i18next";
 import { Button, ChannelItem, type ChannelKind, ContextMenu, Skeleton, Tooltip } from "@gryt/ui";
 import type { StreamSources } from "@gryt/voice";
 import { useCamera, useMicrophone, useSFU } from "@gryt/voice";
@@ -206,6 +207,7 @@ export const ChannelList = ({
   /** Unseen mentions per conversation id. Absent means none. */
   mentionCounts?: Map<string, number>;
 }) => {
+  const { t } = useTranslation();
   // The same analyser source the voice tile uses, so the row's ring and the
   // tile's agree. false takes no handle; useMicrophone is a singleton.
   const { microphoneBuffer } = useMicrophone(false);
@@ -350,7 +352,7 @@ export const ChannelList = ({
           ].join(" ")}
         >
           <span className="gryt-hide-in-icons min-w-0 shrink truncate">
-            <EmojiText text={item.label || "Folder"} />
+            <EmojiText text={item.label || t("Folder")} />
           </span>
           <span
             aria-hidden="true"
@@ -432,23 +434,23 @@ export const ChannelList = ({
           indicators={hasIndicators && channel && (
             <>
               {channel.eSportsMode && (
-                <Tooltip title="eSports mode">
+                <Tooltip title={t("eSports mode")}>
                   <div className="flex items-center" style={{ color: "var(--gryt-neutral-9)" }}>
                     <PiGameControllerFill size={14} />
                   </div>
                 </Tooltip>
               )}
               {channel.requirePushToTalk && (
-                <Tooltip title="Push to Talk required">
+                <Tooltip title={t("Push to Talk required")}>
                   <div className="flex items-center" style={{ color: "var(--gryt-neutral-9)" }}>
                     <PiKeyboardFill size={14} />
                   </div>
                 </Tooltip>
               )}
               {channel.disableRnnoise && (
-                <Tooltip title="Noise suppression disabled">
+                <Tooltip title={t("Noise suppression disabled")}>
                   <span className="text-xs font-bold" style={{ color: "var(--gryt-neutral-9)", fontSize: 9, lineHeight: 1, padding: "1px 3px", border: "1px solid var(--gryt-neutral-7)", borderRadius: "var(--gryt-radius-sm)" }}>
-                    RAW
+                    {t("RAW")}
                   </span>
                 </Tooltip>
               )}
@@ -483,7 +485,7 @@ export const ChannelList = ({
               className="gryt-hide-in-icons ml-auto shrink-0 rounded-full px-2 py-0.5 text-[11px] font-extrabold"
               style={{ background: "var(--gryt-accent)", color: "var(--color-gryt-on-accent)" }}
             >
-              {callPeek.newCount} new
+              {callPeek.newCount} {t("new")}
             </span>
           )}
           {!(inThisCall && callPeek?.newCount && !iconsOnly) && (
@@ -503,7 +505,7 @@ export const ChannelList = ({
             onClick={() => setThreadExpanded(true)}
           >
             <PiChatsTeardropFill size={14} style={{ flexShrink: 0 }} />
-            <span className="truncate">{threadHere.title ? <EmojiText text={threadHere.title} /> : "Thread"}</span>
+            <span className="truncate">{threadHere.title ? <EmojiText text={threadHere.title} /> : t("Thread")}</span>
           </Button>
         )}
 
@@ -702,12 +704,12 @@ export const ChannelList = ({
               onClick={() => {
                 const link = `[#channel](${channelHref(item.channelId ?? item.id, serverHost)})`;
                 void navigator.clipboard?.writeText(link).then(
-                  () => toast.success("Channel mention copied. Paste it into any message."),
-                  () => toast.error("Couldn't copy to the clipboard."),
+                  () => toast.success(t("Channel mention copied. Paste it into any message.")),
+                  () => toast.error(t("Couldn't copy to the clipboard.")),
                 );
               }}
             >
-              Copy channel mention
+              {t("Copy channel mention")}
             </ContextMenu.Item>
           ) : null}
 
@@ -715,7 +717,7 @@ export const ChannelList = ({
             <>
               {notifiable ? <ContextMenu.Separator /> : null}
               <ContextMenu.Item onClick={() => onEditItem?.(item)}>
-                Edit
+                {t("Edit")}
               </ContextMenu.Item>
               {item.kind === "folder" ? (
                 <ContextMenu.Item
@@ -725,29 +727,29 @@ export const ChannelList = ({
                     onAddItem?.("channel:text", { folderId: item.id });
                   }}
                 >
-                  Create channel in this folder
+                  {t("Create channel in this folder")}
                 </ContextMenu.Item>
               ) : null}
               {item.kind === "channel" ? (
                 <ContextMenu.Item onClick={() => onAddItem?.("channel:text", { afterItemId: item.id })}>
-                  Create channel below
+                  {t("Create channel below")}
                 </ContextMenu.Item>
               ) : null}
               {/* Right-click anywhere in the list to start a folder. The new
                   one lands at the end, empty. */}
               <ContextMenu.Item onClick={() => onAddItem?.("folder")}>
-                Add folder
+                {t("Add folder")}
               </ContextMenu.Item>
               <ContextMenu.Separator />
               <ContextMenu.Item disabled={isFirst} onClick={() => moveItem(item, "up")}>
-                Move up
+                {t("Move up")}
               </ContextMenu.Item>
               <ContextMenu.Item disabled={isLast} onClick={() => moveItem(item, "down")}>
-                Move down
+                {t("Move down")}
               </ContextMenu.Item>
               <ContextMenu.Separator />
               <ContextMenu.Item className="text-gryt-danger" onClick={() => onDeleteItem?.(item)}>
-                Delete
+                {t("Delete")}
               </ContextMenu.Item>
             </>
           ) : null}
@@ -866,7 +868,7 @@ export const ChannelList = ({
     <button
       type="button"
       onClick={() => setHideMuted(serverHost, false)}
-      title="Show muted channels"
+      title={t("Show muted channels")}
       aria-label={`Show ${hiddenCount} hidden muted ${hiddenCount === 1 ? "channel" : "channels"}`}
       className={[
         "mt-3 flex w-full items-center gap-2 rounded-(--gryt-radius-md) px-2 py-1 text-left",
@@ -875,7 +877,7 @@ export const ChannelList = ({
         "text-gryt-muted hover:text-gryt-text active:text-gryt-text",
       ].join(" ")}
     >
-      <span className="shrink-0">Hidden</span>
+      <span className="shrink-0">{t("Hidden")}</span>
       <span aria-hidden="true" className="h-px min-w-2 flex-1 bg-gryt-border" />
       <span aria-hidden="true" className="shrink-0 tabular-nums opacity-70">{hiddenCount}</span>
     </button>
@@ -926,7 +928,7 @@ export const ChannelList = ({
             <ContextMenu.Popup>
               <ContextMenu.Group>
                 <ContextMenu.GroupLabel>
-                  This server
+                  {t("This server")}
                 </ContextMenu.GroupLabel>
               </ContextMenu.Group>
               {notificationSubmenu({ kind: "server" })}
@@ -1027,7 +1029,7 @@ export const ChannelList = ({
           <ContextMenu.Popup>
         <ContextMenu.Group>
           <ContextMenu.GroupLabel>
-            This server
+            {t("This server")}
           </ContextMenu.GroupLabel>
         </ContextMenu.Group>
         {notificationSubmenu({ kind: "server" })}
@@ -1037,17 +1039,17 @@ export const ChannelList = ({
         <ContactPrivacyMenu host={serverHost} />
         <ContextMenu.Separator />
         <ContextMenu.Item onClick={() => onAddItem?.("channel:text")}>
-          Add channel
+          {t("Add channel")}
         </ContextMenu.Item>
         <ContextMenu.Item onClick={() => onAddItem?.("folder")}>
-          Add folder
+          {t("Add folder")}
         </ContextMenu.Item>
         <ContextMenu.Separator />
         <ContextMenu.Item onClick={() => onAddItem?.("separator")}>
-          Add separator
+          {t("Add separator")}
         </ContextMenu.Item>
         <ContextMenu.Item onClick={() => onAddItem?.("spacer")}>
-          Add spacer
+          {t("Add spacer")}
         </ContextMenu.Item>
       </ContextMenu.Popup>
         </ContextMenu.Positioner>

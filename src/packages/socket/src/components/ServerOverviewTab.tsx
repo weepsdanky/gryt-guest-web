@@ -1,3 +1,4 @@
+import { useTranslation } from "react-i18next";
 import { Avatar, Button, Select, Switch, TextField } from "@gryt/ui";
 import { type ChangeEvent, useEffect, useMemo, useRef, useState } from "react";
 import toast from "react-hot-toast";
@@ -98,6 +99,7 @@ export function ServerOverviewTab({
   /** One sub-page of Settings. Absent shows them all. */
   section?: "profile" | "uploads" | "chat" | "joining";
 }) {
+  const { t } = useTranslation();
   const shows = (s: string) => !section || section === s;
   const { nickname } = useSettings();
 
@@ -224,7 +226,7 @@ export function ServerOverviewTab({
         setUploadMaxMb(toMbString(payload.uploadMaxBytes));
         setEmojiMaxMb(toMbString(payload.emojiMaxBytes));
       } else {
-        toast.success("Settings saved");
+        toast.success(t("Settings saved"));
       }
 
       pendingSaveCountRef.current = Math.max(0, pendingSaveCountRef.current - 1);
@@ -258,7 +260,7 @@ export function ServerOverviewTab({
         if (pendingSaveCountRef.current > 0) {
           pendingSaveCountRef.current = 0;
           setAutosaving(false);
-          toast.error(err.message || "Failed to save settings.");
+          toast.error(err.message || t("Failed to save settings."));
           socket.emit("server:settings:get");
         }
       }
@@ -315,16 +317,16 @@ export function ServerOverviewTab({
     linkHistory: boolean;
   }>): boolean => {
     if (!host || !socket || !socket.connected) {
-      toast.error("Not connected to the server.");
+      toast.error(t("Not connected to the server."));
       return false;
     }
     if (!effectiveAccessToken) {
       ensureJoined();
-      toast.error("You're not signed in to this server. Leave it and join again.");
+      toast.error(t("You're not signed in to this server. Leave it and join again."));
       return false;
     }
     if (!canEdit) {
-      toast.error("Only the server owner can change settings.");
+      toast.error(t("Only the server owner can change settings."));
       return false;
     }
 
@@ -354,7 +356,7 @@ export function ServerOverviewTab({
   const uploadIcon = async (file: File) => {
     if (!host) return;
     if (!socket || !socket.connected) {
-      toast.error("Not connected to the server.");
+      toast.error(t("Not connected to the server."));
       return;
     }
     if (!effectiveAccessToken) {
@@ -362,15 +364,15 @@ export function ServerOverviewTab({
       return;
     }
     if (!canEdit) {
-      toast.error("Only the server owner can change the icon.");
+      toast.error(t("Only the server owner can change the icon."));
       return;
     }
     if (file.size > MAX_ICON_SIZE_BYTES) {
-      toast.error("Icon too large (max 25MB).");
+      toast.error(t("Icon too large (max 25MB)."));
       return;
     }
     if (!/^image\/(png|jpeg|webp|gif|avif)$/i.test(file.type || "")) {
-      toast.error("Unsupported icon format. Use PNG, JPEG, WebP, GIF, or AVIF.");
+      toast.error(t("Unsupported icon format. Use PNG, JPEG, WebP, GIF, or AVIF."));
       return;
     }
     setIsUploadingIcon(true);
@@ -395,12 +397,12 @@ export function ServerOverviewTab({
         const msg = responseError(data, raw, resp);
         throw new Error(msg);
       }
-      toast.success("Icon updated");
+      toast.success(t("Icon updated"));
       setIconCacheBuster((v) => v + 1);
       socket?.emit("server:settings:get");
       socket?.emit("server:details");
     } catch (e: unknown) {
-      toast.error(e instanceof Error ? e.message : "Icon upload failed");
+      toast.error(e instanceof Error ? e.message : t("Icon upload failed"));
     } finally {
       setIsUploadingIcon(false);
     }
@@ -409,7 +411,7 @@ export function ServerOverviewTab({
   const clearIcon = async () => {
     if (!host) return;
     if (!socket || !socket.connected) {
-      toast.error("Not connected to the server.");
+      toast.error(t("Not connected to the server."));
       return;
     }
     if (!effectiveAccessToken) {
@@ -417,7 +419,7 @@ export function ServerOverviewTab({
       return;
     }
     if (!canEdit) {
-      toast.error("Only the server owner can change the icon.");
+      toast.error(t("Only the server owner can change the icon."));
       return;
     }
 
@@ -443,11 +445,11 @@ export function ServerOverviewTab({
 
       setIconUrl(null);
       setIconCacheBuster((v) => v + 1);
-      toast.success("Icon cleared");
+      toast.success(t("Icon cleared"));
       socket?.emit("server:settings:get");
       socket?.emit("server:details");
     } catch (e: unknown) {
-      toast.error(e instanceof Error ? e.message : "Failed to clear icon");
+      toast.error(e instanceof Error ? e.message : t("Failed to clear icon"));
     } finally {
       setIsClearingIcon(false);
     }
@@ -459,8 +461,8 @@ export function ServerOverviewTab({
       <div className="flex items-center gap-2 flex-wrap">
         <span className="text-sm">
           {canEdit
-            ? "Update the server display name and icon."
-            : "You can see these settings, but your role cannot change them."}
+            ? t("Update the server display name and icon.")
+            : t("You can see these settings, but your role cannot change them.")}
         </span>
         {canEdit && (
           <Button
@@ -468,14 +470,14 @@ export function ServerOverviewTab({
             tone="neutral"
             onClick={() => window.dispatchEvent(new CustomEvent("owner_tour_start", { detail: { host } }))}
           >
-            Show me around
+            {t("Show me around")}
           </Button>
         )}
       </div>
 
       <div className="flex flex-col gap-2">
         <span className="text-sm font-medium">
-          Server
+          {t("Server")}
         </span>
         <span className="text-sm">
           {host}
@@ -484,20 +486,20 @@ export function ServerOverviewTab({
 
       <div className="flex flex-col gap-2" data-tour="server-name">
         <span className="text-sm font-medium">
-          Display name
+          {t("Display name")}
         </span>
         <TextField
           value={displayName}
           onChange={(e: ChangeEvent<HTMLInputElement>) => setDisplayName(e.target.value)}
           onBlur={() => saveIfChanged({ displayName: displayName.trim() })}
-          placeholder="My Gryt Server"
+          placeholder={t("My Gryt Server")}
           disabled={!canEdit}
         />
       </div>
 
       <div className="flex flex-col gap-2">
         <span className="text-sm font-medium">
-          Description
+          {t("Description")}
         </span>
         <TextField
           multiline
@@ -505,7 +507,7 @@ export function ServerOverviewTab({
           value={description}
           onChange={(e) => setDescription(e.target.value)}
           onBlur={() => saveIfChanged({ description: description.trim() })}
-          placeholder="A place to hang out"
+          placeholder={t("A place to hang out")}
           disabled={!canEdit}
           style={{ minHeight: 90 }}
         />
@@ -513,7 +515,7 @@ export function ServerOverviewTab({
 
       <div className="flex flex-col gap-2">
         <span className="text-sm font-medium">
-          Server icon
+          {t("Server icon")}
         </span>
         {/** Only the avatar is clickable (not whitespace). */}
         <div className="flex flex-col items-center gap-2" style={{
@@ -527,7 +529,7 @@ export function ServerOverviewTab({
             type="button"
             disabled={!canEdit || iconBusy}
             onClick={() => iconInputRef.current?.click()}
-            aria-label="Change server icon"
+            aria-label={t("Change server icon")}
             style={{
               all: "unset",
               cursor: canEdit && !iconBusy ? "pointer" : "default",
@@ -571,14 +573,14 @@ export function ServerOverviewTab({
               style={{ alignSelf: "center" }}
             >
               <PiTrashSimpleFill size={16} />
-              Clear icon
+              {t("Clear icon")}
             </Button>
             <ConfirmDialog
               open={showClearIconConfirm}
               onOpenChange={(open) => { if (!open) setShowClearIconConfirm(false); }}
-              title="Clear server icon?"
-              description="This will remove the current server icon. You can upload a new one at any time."
-              confirmLabel="Clear icon"
+              title={t("Clear server icon?")}
+              description={t("This will remove the current server icon. You can upload a new one at any time.")}
+              confirmLabel={t("Clear icon")}
               onConfirm={clearIcon}
             />
           </>
@@ -601,11 +603,11 @@ export function ServerOverviewTab({
       {shows("uploads") && (<>
       {media && (
         <div className="flex flex-col gap-2" data-tour="server-uploads">
-          <span className="text-sm font-medium">Uploads</span>
+          <span className="text-sm font-medium">{t("Uploads")}</span>
           <span className="text-xs" style={{ lineHeight: 1.4 }}>
             {media.checked
-              ? "New pictures and videos are checked and written out again in a sandbox before anyone sees them."
-              : "This server can't check uploads in a sandbox, so it shrinks pictures itself and can't take videos. Hosting from the Gryt desktop app, or with Docker, does both."}
+              ? t("New pictures and videos are checked and written out again in a sandbox before anyone sees them.")
+              : t("This server can't check uploads in a sandbox, so it shrinks pictures itself and can't take videos. Hosting from the Gryt desktop app, or with Docker, does both.")}
           </span>
           <div className="flex items-center gap-2">
             <Switch
@@ -616,16 +618,16 @@ export function ServerOverviewTab({
               }}
               disabled={!canEdit || !media.video}
             />
-            <span className="text-sm">Let members use video avatars and banners</span>
+            <span className="text-sm">{t("Let members use video avatars and banners")}</span>
           </div>
           <span className="text-xs text-gryt-muted" style={{ lineHeight: 1.4 }}>
             {media.video
-              ? "Each video becomes a silent clip of up to ten seconds, at the size of the card."
-              : "Not available here: it needs the same sandbox."}
+              ? t("Each video becomes a silent clip of up to ten seconds, at the size of the card.")
+              : t("Not available here: it needs the same sandbox.")}
           </span>
           {media.video && chatVideoMode !== null && (
             <>
-              <span className="text-sm font-medium">Videos in chat</span>
+              <span className="text-sm font-medium">{t("Videos in chat")}</span>
               <Select
                 className="max-w-80"
                 value={chatVideoMode}
@@ -637,16 +639,16 @@ export function ServerOverviewTab({
                 }}
                 disabled={!canEdit}
                 options={[
-                  { label: "Original quality", value: "original" },
-                  { label: "Balanced: up to 1080p, 60 fps", value: "balanced" },
-                  { label: "Save space: 720p, 30 fps", value: "small" },
+                  { label: t("Original quality"), value: "original" },
+                  { label: t("Balanced: up to 1080p, 60 fps"), value: "balanced" },
+                  { label: t("Save space: 720p, 30 fps"), value: "small" },
                 ]}
               />
               <span className="text-xs text-gryt-muted" style={{ lineHeight: 1.4 }}>
                 {chatVideoMode === "original"
-                  ? "Videos most devices can play are kept as sent, and others are converted at full size. Higher quality fills your storage faster."
-                  : "Every video is converted, which keeps files smaller."}
-                {" "}Location and other hidden data are always removed.
+                  ? t("Videos most devices can play are kept as sent, and others are converted at full size. Higher quality fills your storage faster.")
+                  : t("Every video is converted, which keeps files smaller.")}
+                {" "}{t("Location and other hidden data are always removed.")}
               </span>
             </>
           )}
@@ -657,7 +659,7 @@ export function ServerOverviewTab({
       {shows("uploads") && (<>
       {externalEmojis !== null && (
         <div className="flex flex-col gap-2">
-          <span className="text-sm font-medium">Emoji from other servers</span>
+          <span className="text-sm font-medium">{t("Emoji from other servers")}</span>
           <div className="flex items-center gap-2">
             <Switch
               checked={externalEmojis}
@@ -667,10 +669,10 @@ export function ServerOverviewTab({
               }}
               disabled={!canEdit}
             />
-            <span className="text-sm">Let members use custom emoji from their other servers</span>
+            <span className="text-sm">{t("Let members use custom emoji from their other servers")}</span>
           </div>
           <span className="text-xs text-gryt-muted" style={{ lineHeight: 1.4 }}>
-            Each one loads from the server it belongs to, so that server sees who reads it, and this server can't check what the picture shows.
+            {t("Each one loads from the server it belongs to, so that server sees who reads it, and this server can't check what the picture shows.")}
           </span>
         </div>
       )}
@@ -679,7 +681,7 @@ export function ServerOverviewTab({
       {shows("chat") && (<>
       {linkHistory !== null && (
         <div className="flex flex-col gap-2">
-          <span className="text-sm font-medium">Linking a new device</span>
+          <span className="text-sm font-medium">{t("Linking a new device")}</span>
           <div className="flex items-center gap-2">
             <Switch
               checked={linkHistory}
@@ -689,10 +691,10 @@ export function ServerOverviewTab({
               }}
               disabled={!canEdit}
             />
-            <span className="text-sm">Carry members&rsquo; old messages to a device they link</span>
+            <span className="text-sm">{t("Carry members’ old messages to a device they link")}</span>
           </div>
           <span className="text-xs text-gryt-muted" style={{ lineHeight: 1.4 }}>
-            The messages wait here for up to an hour, locked so this server can&rsquo;t read them. Turned off, a member&rsquo;s old messages stay on the device they link from, unless another of their servers carries them.
+            {t("The messages wait here for up to an hour, locked so this server can’t read them. Turned off, a member’s old messages stay on the device they link from, unless another of their servers carries them.")}
           </span>
         </div>
       )}
@@ -701,15 +703,15 @@ export function ServerOverviewTab({
       {shows("uploads") && (<>
       <div className="flex flex-col gap-2">
         <span className="text-sm font-medium">
-          Limits (optional)
+          {t("Limits (optional)")}
         </span>
         <span className="text-sm">
-          Leave blank for defaults. These affect uploads and voice bandwidth.
+          {t("Leave blank for defaults. These affect uploads and voice bandwidth.")}
         </span>
 
         <div className="flex flex-col gap-2">
           <span className="text-sm font-medium">
-            Max avatar upload (MB)
+            {t("Max avatar upload (MB)")}
           </span>
           <TextField
             type="number"
@@ -726,7 +728,7 @@ export function ServerOverviewTab({
 
         <div className="flex flex-col gap-2">
           <span className="text-sm font-medium">
-            Max file upload (MB)
+            {t("Max file upload (MB)")}
           </span>
           <TextField
             type="number"
@@ -743,7 +745,7 @@ export function ServerOverviewTab({
 
         <div className="flex flex-col gap-2">
           <span className="text-sm font-medium">
-            Max emoji upload (MB)
+            {t("Max emoji upload (MB)")}
           </span>
           <TextField
             type="number"
@@ -764,10 +766,10 @@ export function ServerOverviewTab({
       {shows("chat") && (<>
       <div className="flex flex-col gap-2">
         <span className="text-sm font-medium">
-          Profanity filter
+          {t("Profanity filter")}
         </span>
         <span className="text-xs" style={{ lineHeight: 1.4 }}>
-          Controls how profane messages are handled on this server.
+          {t("Controls how profane messages are handled on this server.")}
         </span>
         <div className="flex gap-2 flex-wrap">
           <div style={{ flex: "1 1 180px", minWidth: 0 }}>
@@ -780,13 +782,13 @@ export function ServerOverviewTab({
               }}
               disabled={!canEdit}
               options={[
-                { label: "Off — no filtering", value: "off" },
+                { label: t("Off — no filtering"), value: "off" },
                 {
-                  label: "Flag — blur profanity (clients can reveal)",
+                  label: t("Flag — blur profanity (clients can reveal)"),
                   value: "flag",
                 },
-                { label: "Censor — replace profanity", value: "censor" },
-                { label: "Block — reject message entirely", value: "block" },
+                { label: t("Censor — replace profanity"), value: "censor" },
+                { label: t("Block — reject message entirely"), value: "block" },
               ]}
             />
           </div>
@@ -800,13 +802,13 @@ export function ServerOverviewTab({
                   saveIfChanged({ profanityCensorStyle: style });
                 }}
                 disabled={!canEdit}
-                placeholder="Replacement style"
+                placeholder={t("Replacement style")}
                 options={[
-                  { label: "Symbols — $#@!%&*", value: "grawlix" },
-                  { label: "Asterisks — ****", value: "asterisks" },
-                  { label: "Swear emoji — 🤬🤬", value: "emoji" },
-                  { label: "Black bars — ████", value: "block" },
-                  { label: "Hearts — ♥♥♥♥", value: "hearts" },
+                  { label: t("Symbols — $#@!%&*"), value: "grawlix" },
+                  { label: t("Asterisks — ****"), value: "asterisks" },
+                  { label: t("Swear emoji — 🤬🤬"), value: "emoji" },
+                  { label: t("Black bars — ████"), value: "block" },
+                  { label: t("Hearts — ♥♥♥♥"), value: "hearts" },
                 ]}
               />
             </div>
@@ -816,14 +818,10 @@ export function ServerOverviewTab({
 
       <div className="flex flex-col gap-2">
         <span className="text-sm font-medium">
-          Spam filter
+          {t("Spam filter")}
         </span>
         <span className="text-xs" style={{ lineHeight: 1.4 }}>
-          Times out anyone who floods chat: the same message over and over, bursts
-          of links or mentions, or DMs to lots of people at once. It never touches
-          the owner, moderators or approved bots. Every timeout goes in the audit
-          log, and repeat offenders get longer ones each time: a minute, then ten,
-          then an hour, then a day.
+          {t("Times out anyone who floods chat: the same message over and over, bursts of links or mentions, or DMs to lots of people at once. It never touches the owner, moderators or approved bots. Every timeout goes in the audit log, and repeat offenders get longer ones each time: a minute, then ten, then an hour, then a day.")}
         </span>
         <div className="flex items-center gap-2">
           <Switch
@@ -834,7 +832,7 @@ export function ServerOverviewTab({
             }}
             disabled={!canEdit}
           />
-          <span className="text-sm">Time out spammers automatically</span>
+          <span className="text-sm">{t("Time out spammers automatically")}</span>
         </div>
         {spamFilter && (
           <Select
@@ -848,9 +846,9 @@ export function ServerOverviewTab({
             }}
             disabled={!canEdit}
             options={[
-              { label: "Low: only obvious floods", value: "low" },
-              { label: "Normal", value: "normal" },
-              { label: "High: trips sooner, can catch real people", value: "high" },
+              { label: t("Low: only obvious floods"), value: "low" },
+              { label: t("Normal"), value: "normal" },
+              { label: t("High: trips sooner, can catch real people"), value: "high" },
             ]}
           />
         )}
@@ -860,10 +858,10 @@ export function ServerOverviewTab({
       {shows("chat") && (<>
       <div className="flex flex-col gap-2">
         <span className="text-sm font-medium">
-          System messages channel
+          {t("System messages channel")}
         </span>
         <span className="text-xs" style={{ lineHeight: 1.4 }}>
-          Choose which text channel receives system messages like &ldquo;user joined&rdquo; and &ldquo;user left&rdquo;.
+          {t("Choose which text channel receives system messages like “user joined” and “user left”.")}
         </span>
         <Select
           className="max-w-80"
@@ -875,7 +873,7 @@ export function ServerOverviewTab({
           }}
           disabled={!canEdit}
           options={[
-            { label: "Auto (first text channel)", value: "__auto__" },
+            { label: t("Auto (first text channel)"), value: "__auto__" },
             ...textChannels.map((ch) => ({ label: `#${ch.name}`, value: ch.id })),
           ]}
         />
@@ -885,12 +883,10 @@ export function ServerOverviewTab({
       {shows("joining") && (<>
       <div className="flex flex-col gap-2" data-tour="server-join">
         <span className="text-sm font-medium">
-          Who can join
+          {t("Who can join")}
         </span>
         <span className="text-xs" style={{ lineHeight: 1.4 }}>
-          Bans still apply whichever of these you pick, but they hold only as
-          well as the identity behind them — somebody without a Gryt account can
-          make a new one, so lean on invites if that matters.
+          {t("Bans still apply whichever of these you pick, but they hold only as well as the identity behind them — somebody without a Gryt account can make a new one, so lean on invites if that matters.")}
         </span>
         <Select
           className="max-w-80"
@@ -903,25 +899,24 @@ export function ServerOverviewTab({
           }}
           disabled={!canEdit}
           options={[
-            { label: "With an invite", value: "invite" },
-            { label: "After you let them in", value: "request" },
-            { label: "Anyone, no invite", value: "open" },
+            { label: t("With an invite"), value: "invite" },
+            { label: t("After you let them in"), value: "request" },
+            { label: t("Anyone, no invite"), value: "open" },
           ]}
         />
         {joinPolicy === "request" && (
           <span className="text-xs" style={{ lineHeight: 1.4 }}>
-            People who ask show up under <strong>Requests</strong>. Nobody gets in
-            until somebody there approves them.
+            {t("People who ask show up under")} <strong>{t("Requests")}</strong>{t(". Nobody gets in until somebody there approves them.")}
           </span>
         )}
       </div>
 
       <div className="flex flex-col gap-2">
         <span className="text-sm font-medium">
-          LAN access
+          {t("LAN access")}
         </span>
         <span className="text-xs" style={{ lineHeight: 1.4 }}>
-          When enabled, clients on the same local network can join without an invite code. Remote connections still require an invite.
+          {t("When enabled, clients on the same local network can join without an invite code. Remote connections still require an invite.")}
         </span>
         <div className="flex items-center gap-2">
           <Switch
@@ -932,16 +927,16 @@ export function ServerOverviewTab({
             }}
             disabled={!canEdit}
           />
-          <span className="text-sm">Allow anyone on LAN to join</span>
+          <span className="text-sm">{t("Allow anyone on LAN to join")}</span>
         </div>
       </div>
 
       <div className="flex flex-col gap-2">
         <span className="text-sm font-medium">
-          Discoverability
+          {t("Discoverability")}
         </span>
         <span className="text-xs" style={{ lineHeight: 1.4 }}>
-          When disabled, the server&rsquo;s public info endpoint is hidden. Non-members will not be able to see the server name, description, or member count before joining.
+          {t("When disabled, the server’s public info endpoint is hidden. Non-members will not be able to see the server name, description, or member count before joining.")}
         </span>
         <div className="flex items-center gap-2">
           <Switch
@@ -952,7 +947,7 @@ export function ServerOverviewTab({
             }}
             disabled={!canEdit}
           />
-          <span className="text-sm">Allow public server info</span>
+          <span className="text-sm">{t("Allow public server info")}</span>
         </div>
       </div>
       </>)}
@@ -960,7 +955,7 @@ export function ServerOverviewTab({
 
       {autosaving ? (
         <div className="flex justify-end">
-          <span className="text-sm">Saving…</span>
+          <span className="text-sm">{t("Saving…")}</span>
         </div>
       ) : null}
     </div>

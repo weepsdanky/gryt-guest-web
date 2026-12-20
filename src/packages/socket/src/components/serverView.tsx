@@ -1,3 +1,4 @@
+import { useTranslation } from "react-i18next";
 import { Avatar, Button, IconButton, Menu, Tooltip } from "@gryt/ui";
 import { useSFU } from "@gryt/voice";
 import { motion } from "motion/react";
@@ -157,6 +158,7 @@ function callerTitle(conversation: Parameters<typeof conversationTitle>[0] | und
  * the member panel. The rest is the same view, keys and all (GRYT-1134).
  */
 export const ServerView = ({ dmSpace = false }: { dmSpace?: boolean }) => {
+  const { t: translate } = useTranslation();
   const isMobile = useIsMobile();
   const isTiny = useIsTinyWindow();
   const channelIcons = useChannelIcons();
@@ -716,7 +718,7 @@ export const ServerView = ({ dmSpace = false }: { dmSpace?: boolean }) => {
     setShowVoiceView(true);
     connect(call.conversation_id).catch((error) => {
       console.error("Could not join the call:", error);
-      toast.error(error instanceof Error ? error.message : "Could not join the call");
+      toast.error(error instanceof Error ? error.message : translate("Could not join the call"));
     });
   }, [acceptCall, connect, dmSpace, setSelectedDmId, setShowVoiceView]);
 
@@ -772,7 +774,7 @@ export const ServerView = ({ dmSpace = false }: { dmSpace?: boolean }) => {
     if (!finishing) return;
     toast((t) => (
       <span>
-        Discord import finished.{" "}
+        {translate("Discord import finished.")}{" "}
         <button
           type="button"
           className="gryt-link cursor-pointer border-0 bg-transparent p-0"
@@ -781,7 +783,7 @@ export const ServerView = ({ dmSpace = false }: { dmSpace?: boolean }) => {
             setReceiptOpen(true);
           }}
         >
-          View details
+          {translate("View details")}
         </button>
       </span>
     ));
@@ -933,7 +935,7 @@ export const ServerView = ({ dmSpace = false }: { dmSpace?: boolean }) => {
     connect(conversationId).catch((error) => {
       console.error("Could not start the call:", error);
       // The same id as a refused ring, so their call setting is said once (GRYT-1470).
-      toast.error(error instanceof Error ? error.message : "Could not start the call", { id: "call:start" });
+      toast.error(error instanceof Error ? error.message : translate("Could not start the call"), { id: "call:start" });
       cancelCall(conversationId);
     });
   }, [ringConversation, setShowVoiceView, connect, cancelCall]);
@@ -977,7 +979,7 @@ export const ServerView = ({ dmSpace = false }: { dmSpace?: boolean }) => {
               className="flex h-8 cursor-pointer items-center gap-1.5 rounded-(--gryt-radius-full) border-0 px-3 text-[13px] font-semibold tabular-nums"
               style={{ background: "var(--gryt-success-3)", boxShadow: "inset 0 0 0 1px var(--gryt-success-6)", color: "var(--gryt-success-11)" }}
             >
-              <PiPhoneFill size={14} /> In the call · {callClock(callSeconds)}
+              <PiPhoneFill size={14} /> {translate("In the call ·")} {callClock(callSeconds)}
             </button>
             {icon("Search messages", () => (dmSearchOpen ? setDmSearchOpen(false) : openDmSearch()), <PiMagnifyingGlassBold size={17} />, dmSearchOpen)}
             {icon("Conversation info", () => {
@@ -990,7 +992,7 @@ export const ServerView = ({ dmSpace = false }: { dmSpace?: boolean }) => {
       return (
         <div className="flex items-center gap-0.5">
           {mayCall && (ringing
-            ? <Button size="small" tone="primary" onClick={stopCall}>Cancel</Button>
+            ? <Button size="small" tone="primary" onClick={stopCall}>{translate("Cancel")}</Button>
             : icon("Call", () => startCall(conversationId), <PiPhoneFill size={17} />))}
           {icon("Search messages", () => (dmSearchOpen ? setDmSearchOpen(false) : openDmSearch()), <PiMagnifyingGlassBold size={17} />, dmSearchOpen)}
           {icon("Conversation info", () => {
@@ -1010,14 +1012,14 @@ export const ServerView = ({ dmSpace = false }: { dmSpace?: boolean }) => {
             tone={ringing ? "primary" : "ghost"}
             onClick={() => (ringing ? stopCall() : startCall(conversationId))}
           >
-            {ringing ? "Cancel" : "Call"}
+            {ringing ? translate("Cancel") : translate("Call")}
           </Button>
         ) : null}
         {/* The only way into a group's settings since its section left the channel list.
             An icon, so a 300px window still has room for the group's name. */}
         {activeDm.kind === "group" ? (
-          <Tooltip title="Group settings">
-            <IconButton aria-label="Group settings" size="xsmall" tone="ghost" onClick={() => setGroupDialog(activeDm)}>
+          <Tooltip title={translate("Group settings")}>
+            <IconButton aria-label={translate("Group settings")} size="xsmall" tone="ghost" onClick={() => setGroupDialog(activeDm)}>
               <PiGearSixFill size={16} />
             </IconButton>
           </Tooltip>
@@ -1049,7 +1051,7 @@ export const ServerView = ({ dmSpace = false }: { dmSpace?: boolean }) => {
     const online = known.filter((status) => status !== "offline").length;
     return (
       <span className="shrink-0 text-xs" style={{ color: "var(--gryt-neutral-10)" }}>
-        {online} online
+        {online} {translate("online")}
       </span>
     );
   }, [activeDm, memberListMap]);
@@ -1102,7 +1104,7 @@ export const ServerView = ({ dmSpace = false }: { dmSpace?: boolean }) => {
     const sealed = sealing?.kind === "seal";
     return (
       <span className="flex min-w-0 items-center gap-1.5 text-xs" style={{ color: "var(--gryt-neutral-10)" }}>
-        {activeDm.kind === "group" ? <span>{activeDm.members.length + 1} people ·</span> : <span>on</span>}
+        {activeDm.kind === "group" ? <span>{activeDm.members.length + 1} {translate("people ·")}</span> : <span>on</span>}
         <ServerChip name={name} icon={serverIconSrc(host, stored || "", serverDetailsList)} onOpen={() => switchToServer(host)} />
         <span aria-hidden>·</span>
         {sealed && activeDm.kind === "dm" && (
@@ -1113,13 +1115,13 @@ export const ServerView = ({ dmSpace = false }: { dmSpace?: boolean }) => {
             style={{ color: peerKeys.comparedAt ? "var(--gryt-success-9)" : "inherit" }}
           >
             <PiShieldCheckFill size={11} aria-hidden />
-            {peerKeys.comparedAt ? "Encrypted, codes compared" : "Encrypted"}
+            {peerKeys.comparedAt ? translate("Encrypted, codes compared") : translate("Encrypted")}
           </button>
         )}
         {sealed && activeDm.kind !== "dm" && (
           <>
             <PiShieldCheckFill size={11} aria-hidden />
-            <span>Encrypted</span>
+            <span>{translate("Encrypted")}</span>
           </>
         )}
         {!sealed && (
@@ -1150,11 +1152,11 @@ export const ServerView = ({ dmSpace = false }: { dmSpace?: boolean }) => {
             setPinChannelsSidebar(!pinChannelsSidebar);
           }}
         >
-          <PiSidebarSimpleFill size={16} /> {pinChannelsSidebar ? "Hide channels" : "Keep channels open"}
+          <PiSidebarSimpleFill size={16} /> {pinChannelsSidebar ? translate("Hide channels") : translate("Keep channels open")}
         </Menu.Item>
         {viewerPermissions.can("view_members") && (
           <Menu.Item onClick={() => setPinMembersSidebar(!pinMembersSidebar)}>
-            <PiSidebarSimpleFill size={16} style={{ transform: "scaleX(-1)" }} /> {pinMembersSidebar ? "Hide members" : "Keep members open"}
+            <PiSidebarSimpleFill size={16} style={{ transform: "scaleX(-1)" }} /> {pinMembersSidebar ? translate("Hide members") : translate("Keep members open")}
           </Menu.Item>
         )}
         <Menu.Separator />
@@ -1175,8 +1177,8 @@ export const ServerView = ({ dmSpace = false }: { dmSpace?: boolean }) => {
     if (!isTiny || !dmSpace || !activeDm) return undefined;
     const over = activeDm.conversation_id;
     return (
-      <Tooltip title="Back to messages">
-        <IconButton aria-label="Back to messages" size="xsmall" tone="ghost" onClick={() => setTinyListOver(over)}>
+      <Tooltip title={translate("Back to messages")}>
+        <IconButton aria-label={translate("Back to messages")} size="xsmall" tone="ghost" onClick={() => setTinyListOver(over)}>
           <PiCaretLeftBold size={16} />
         </IconButton>
       </Tooltip>
@@ -1398,7 +1400,7 @@ export const ServerView = ({ dmSpace = false }: { dmSpace?: boolean }) => {
           <ServerNoticePanel
             host={currentlyViewingServer?.host}
             serverName={
-              currentlyViewingServer?.name || currentlyViewingServer?.host || "this server"
+              currentlyViewingServer?.name || currentlyViewingServer?.host || translate("this server")
             }
           />
         }
@@ -1636,7 +1638,7 @@ forumTags={activeDm ? [] : activeChannelForumTags}
               /* Folds like the channel list, on the same setting: one left list, one choice. */
               <div
                 role="navigation"
-                aria-label="Direct messages"
+                aria-label={translate("Direct messages")}
                 onMouseEnter={openLeftSidebar}
                 onMouseLeave={closeLeftSidebar}
                 style={{ flexShrink: 0, display: "flex" }}
@@ -2031,9 +2033,9 @@ forumTags={activeDm ? [] : activeChannelForumTags}
         onOpenChange={(open) => {
           if (!open) setPendingLeave(null);
         }}
-        title={`Leave ${pendingLeave?.title ?? "this group"}?`}
-        description="You stop getting its messages and drop off its member list. Anybody still in it can add you back."
-        confirmLabel="Leave group"
+        title={`Leave ${pendingLeave?.title ?? translate("this group")}?`}
+        description={translate("You stop getting its messages and drop off its member list. Anybody still in it can add you back.")}
+        confirmLabel={translate("Leave group")}
         confirmTone="danger"
         onConfirm={() => {
           pendingLeave?.leave();
@@ -2079,11 +2081,10 @@ forumTags={activeDm ? [] : activeChannelForumTags}
         open={!!plaintextPrompt}
         onConfirm={confirmPlaintextSend}
         onCancel={cancelPlaintextSend}
-        title="Send this without encryption?"
+        title={translate("Send this without encryption?")}
         description={
           <>
-            This conversation cannot be encrypted right now, so whoever runs this
-            server will be able to read what you send, in the clear.
+            {translate("This conversation cannot be encrypted right now, so whoever runs this server will be able to read what you send, in the clear.")}
             {plaintextPrompt?.kind === "plaintext" && plaintextPrompt.blockedBy.length > 0 && (
               <>
                 {" "}
@@ -2091,7 +2092,7 @@ forumTags={activeDm ? [] : activeChannelForumTags}
                   .map((blocked) => {
                     if (blocked.reason === "own-key") return "This device has no DM key yet";
                     const who = memberNames[blocked.memberId]
-                      ?? "Somebody in this conversation";
+                      ?? translate("Somebody in this conversation");
                     if (blocked.reason === "changed") return `${who} changed their key`;
                     if (blocked.reason === "unusable") return `${who}'s key did not check out`;
                     return `${who} has not published a key`;
@@ -2102,7 +2103,7 @@ forumTags={activeDm ? [] : activeChannelForumTags}
             )}
           </>
         }
-        confirmLabel="Send unencrypted"
+        confirmLabel={translate("Send unencrypted")}
       />
 
     </MemberCardActionsContext.Provider>

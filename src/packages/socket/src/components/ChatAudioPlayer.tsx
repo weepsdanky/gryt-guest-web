@@ -1,3 +1,4 @@
+import { useTranslation } from "react-i18next";
 import { Menu, Spinner } from "@gryt/ui";
 import { type CSSProperties, type KeyboardEvent, useCallback, useEffect, useRef, useState } from "react";
 
@@ -25,6 +26,7 @@ export function ChatAudioPlayer({ src, label, fileName, volume, onVolumeChange, 
   /** The load failed. The owner may hand back a new `src`. */
   onError?: () => void;
 }) {
+  const { t } = useTranslation();
   const audio = useRef<HTMLAudioElement | null>(null);
   const resumeAt = useRef<number | null>(null);
   const [playing, setPlaying] = useState(false);
@@ -126,15 +128,15 @@ export function ChatAudioPlayer({ src, label, fileName, volume, onVolumeChange, 
         {failed ? (
           <>
             <PiWarningCircle size={18} aria-hidden className="chat-audio-warn" />
-            <span className="chat-audio-failed" role="alert">This file couldn&rsquo;t be played.</span>
+            <span className="chat-audio-failed" role="alert">{t("This file couldn’t be played.")}</span>
             <button type="button" className="chat-audio-retry" onClick={() => { setFailed(false); onError?.(); audio.current?.load(); }}>
-              Try again
+              {t("Try again")}
             </button>
           </>
         ) : (
           <>
-            <button type="button" className="chat-audio-play" aria-label={playing ? "Pause" : "Play"} onClick={togglePlay}>
-              {waiting && playing && <Spinner size={20} aria-label="Loading audio" />}
+            <button type="button" className="chat-audio-play" aria-label={playing ? t("Pause") : t("Play")} onClick={togglePlay}>
+              {waiting && playing && <Spinner size={20} aria-label={t("Loading audio")} />}
               {!waiting && playing && <PiPauseFill size={16} />}
               {!playing && <PiPlayFill size={16} />}
             </button>
@@ -142,7 +144,7 @@ export function ChatAudioPlayer({ src, label, fileName, volume, onVolumeChange, 
             <input
               type="range"
               className="chat-audio-seek"
-              aria-label="Seek"
+              aria-label={t("Seek")}
               aria-valuetext={`${clock(time)} of ${clock(duration)}`}
               min={0}
               max={Number.isFinite(duration) ? duration : 0}
@@ -158,13 +160,13 @@ export function ChatAudioPlayer({ src, label, fileName, volume, onVolumeChange, 
             />
             <span className="chat-audio-time">{clock(duration)}</span>
             <span className="chat-audio-volume">
-              <button type="button" className="chat-audio-icon" aria-label={muted ? "Unmute" : "Mute"} onClick={toggleMute}>
+              <button type="button" className="chat-audio-icon" aria-label={muted ? t("Unmute") : t("Mute")} onClick={toggleMute}>
                 {level === 0 ? <PiSpeakerSlashFill size={18} /> : <PiSpeakerHighFill size={18} />}
               </button>
               <input
                 type="range"
                 className="chat-audio-level"
-                aria-label="Volume"
+                aria-label={t("Volume")}
                 min={0}
                 max={100}
                 value={level}
@@ -180,21 +182,21 @@ export function ChatAudioPlayer({ src, label, fileName, volume, onVolumeChange, 
           </>
         )}
         <Menu.Root>
-          <Menu.Trigger render={<button type="button" className="chat-audio-icon" aria-label="More" />}>
+          <Menu.Trigger render={<button type="button" className="chat-audio-icon" aria-label={t("More")} />}>
             <PiDotsThreeBold size={18} />
           </Menu.Trigger>
           <Menu.Portal>
             <Menu.Positioner>
-              <Menu.Popup aria-label="Audio options">
-                <Menu.Item onClick={() => void triggerDownload(src, fileName)}>Download</Menu.Item>
+              <Menu.Popup aria-label={t("Audio options")}>
+                <Menu.Item onClick={() => void triggerDownload(src, fileName)}>{t("Download")}</Menu.Item>
                 <Menu.Separator />
                 <Menu.RadioGroup value={String(speed)} onValueChange={(v) => setSpeed(Number(v))}>
                   {SPEEDS.map((s) => (
-                    <Menu.RadioItem key={s} value={String(s)}>{s === 1 ? "Normal speed" : `${s}×`}</Menu.RadioItem>
+                    <Menu.RadioItem key={s} value={String(s)}>{s === 1 ? t("Normal speed") : `${s}×`}</Menu.RadioItem>
                   ))}
                 </Menu.RadioGroup>
                 <Menu.Separator />
-                <Menu.CheckboxItem checked={loop} onCheckedChange={setLoop}>Loop</Menu.CheckboxItem>
+                <Menu.CheckboxItem checked={loop} onCheckedChange={setLoop}>{t("Loop")}</Menu.CheckboxItem>
               </Menu.Popup>
             </Menu.Positioner>
           </Menu.Portal>

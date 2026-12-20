@@ -1,3 +1,4 @@
+import { useTranslation } from "react-i18next";
 
 import { computeBentoLayout } from "@/socket/src/lib/bentoLayout";
 import { computeGridLayout, GRID_GAP } from "@/socket/src/lib/voiceLayout";
@@ -148,8 +149,9 @@ export function TileLayoutPicker({
   value: VoiceTileLayout;
   onChange: (layout: VoiceTileLayout) => void;
 }) {
+  const { t } = useTranslation();
   return (
-    <div className="flex gap-3 flex-wrap" role="radiogroup" aria-label="Tile layout">
+    <div className="flex gap-3 flex-wrap" role="radiogroup" aria-label={t("Tile layout")}>
       {OPTIONS.map((option) => {
         const selected = value === option.value;
         return (
@@ -175,12 +177,12 @@ export function TileLayoutPicker({
             >
               <LayoutSwatch rule={option.value} />
               <span className={`text-xs ${selected ? "font-bold" : "font-normal"}`}>
-                {option.label}
+                {t(option.label)}
               </span>
               {/* The prose stays, under the picture rather than instead of it,
                   so this is still readable to a screen reader. */}
               <span className="text-xs text-gryt-muted">
-                {option.hint}
+                {t(option.hint)}
               </span>
             </button>
         );
